@@ -50,6 +50,10 @@ An \code{Ontology} object.
 \code{Ontology} holds one ontology as a set of data frames that share the term
 \code{id} as a key. Objects are usually created by \code{\link[=read_obo]{read_obo()}}.
 }
+\details{
+The class is registered with S4 as \code{"obor::Ontology"}, so S4 classes can
+use it as a slot type: \code{setClass("A", slots = c(ont = "obor::Ontology"))}.
+}
 \section{Computed properties}{
 
 \verb{@n_terms} and \verb{@n_edges} are read-only row counts.

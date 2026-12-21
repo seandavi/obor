@@ -20,6 +20,8 @@
   obsolete flags, and `as_bioc_dataframes()` a list of S4Vectors
   `DataFrame`s. `S7::convert()` also converts to `ontology_index` and, once
   simona is loaded, to `simona::ontology_DAG`.
+* `Ontology` is registered with S4 (`S7::S4_register()`) as class
+  `"obor::Ontology"`, so S4 classes can hold one in a slot.
 * `validate_obo()` lists every malformed frame (line, column, message)
   without building tables.
 * New vignette `cancer.qmd`: NCIt neoplasm hierarchy and OncoTree slim, Mondo

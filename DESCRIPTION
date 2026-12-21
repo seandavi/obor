@@ -12,7 +12,9 @@ License: MIT + file LICENSE
 biocViews: Software, Infrastructure, DataImport, Annotation
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Imports: S7 (>= 1.0.0)
+Imports:
+    methods,
+    S7 (>= 1.0.0)
 Suggests:
     ontologyIndex,
     quarto,

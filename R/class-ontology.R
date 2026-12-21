@@ -3,6 +3,9 @@
 #' `Ontology` holds one ontology as a set of data frames that share the term
 #' `id` as a key. Objects are usually created by [read_obo()].
 #'
+#' The class is registered with S4 as `"obor::Ontology"`, so S4 classes can
+#' use it as a slot type: `setClass("A", slots = c(ont = "obor::Ontology"))`.
+#'
 #' @param header Named list of character vectors, one per OBO header tag
 #'   (`format-version`, `data-version`, `ontology`, `default-namespace`,
 #'   `remark`, ...).
@@ -62,6 +65,11 @@ Ontology <- S7::new_class("Ontology",
         NULL
     }
 )
+
+# Lets S4 classes (e.g. Bioconductor containers) hold an Ontology in a slot,
+# as class "obor::Ontology". This defines an S4 class in the namespace.
+#' @importFrom methods setClass
+S7::S4_register(Ontology)
 
 # The data frame properties of an Ontology.
 .ontology_tables <- c(
