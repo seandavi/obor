@@ -5,4 +5,6 @@
   tables; `strict = FALSE` skips malformed frames with a warning.
 * `read_obo(threads =)` parses in parallel (`0L` = all cores); about 4x faster
   on GO and NCIt with 8 threads. WebAssembly builds parse sequentially.
+* `validate_obo()` lists every malformed frame (line, column, message)
+  without building tables.
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.
