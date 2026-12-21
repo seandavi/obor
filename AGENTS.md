@@ -14,4 +14,11 @@
   it in sync with DESCRIPTION's `SystemRequirements` and CI's `msrv` job.
 - Never use `@` on an `Ontology` outside `R/class-ontology.R`, including in docs, examples and
   tests: use the accessors (`edges(x)`, ...). A new property needs a documented accessor.
+- NEWS.md: every PR with a user-visible change (new or changed function, output, bug fix,
+  requirement) adds or edits a bullet under the top heading, which must match DESCRIPTION's
+  `Version`. Write it for users; mark breaking changes. Skip CI-only and internal changes.
+- Version: stay at `0.99.0` until the Bioconductor submission is open. From then on, bump `z` in
+  DESCRIPTION (`0.99.0` -> `0.99.1`) and add a matching NEWS.md heading in every PR that changes
+  the package, because Bioconductor only rebuilds and propagates on a version bump. Never change
+  `x` or `y`: Bioconductor sets them at acceptance and at each release.
 - Design: IDEA.md. Work is tracked in GitHub issues (label `tracking` for milestones).

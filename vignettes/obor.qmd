@@ -35,6 +35,10 @@ edges(ont)
 merge(synonyms(ont), terms(ont)[, c("id", "name")], by = "id")
 ```
 
+If you also load graph or igraph, their `edges()` can hide obor's. Write
+`obor::edges(ont)` to be explicit. In package code, import the accessors you use
+or call them with `obor::`.
+
 Obsolete terms are kept (flagged by `is_obsolete`) so their suggested
 replacements stay usable:
 
