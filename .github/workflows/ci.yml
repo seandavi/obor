@@ -58,7 +58,7 @@ jobs:
   # Single required status check for branch protection.
   ci-ok:
     needs: [lint, r-universe]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - run: |
