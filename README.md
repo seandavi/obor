@@ -46,6 +46,36 @@ The [cancer vignette](vignettes/cancer.qmd) walks the NCIt neoplasm hierarchy
 and OncoTree slim, maps Mondo cancer terms to NCIt and ICD-O, and lists HPO
 tumor phenotypes with their synonyms.
 
+## Performance
+
+Parse time and peak memory on go-basic, Mondo, Cell Ontology and NCIt
+(2026-12-21; R 4.6.2, obor 0.99.0, ontologyIndex 2.12, simona 1.12.0; Linux, 64 cores):
+
+| File | Parser | Time (s) | Peak RSS (MB) |
+|---|---|---:|---:|
+| go-basic.obo (32 MB) | obor (1 thread) | 2.23 | 242 |
+| go-basic.obo (32 MB) | obor (8 threads) | 1.11 | 259 |
+| go-basic.obo (32 MB) | ontologyIndex | 8.94 | 586 |
+| go-basic.obo (32 MB) | simona | 25.89 | 599 |
+| mondo.obo (53 MB) | obor (1 thread) | 4.22 | 249 |
+| mondo.obo (53 MB) | obor (8 threads) | 1.74 | 265 |
+| mondo.obo (53 MB) | ontologyIndex | error: Cycle detected in ontology! See ancestors of CL:0001031 |  |
+| mondo.obo (53 MB) | simona | 27.96 | 662 |
+| cl.obo (20 MB) | obor (1 thread) | 1.16 | 143 |
+| cl.obo (20 MB) | obor (8 threads) | 0.43 | 153 |
+| cl.obo (20 MB) | ontologyIndex | 8.20 | 995 |
+| cl.obo (20 MB) | simona | 5.97 | 414 |
+| ncit.obo (248 MB) | obor (1 thread) | 15.95 | 639 |
+| ncit.obo (248 MB) | obor (8 threads) | 6.52 | 636 |
+| ncit.obo (248 MB) | ontologyIndex | 95.90 | 6485 |
+| ncit.obo (248 MB) | simona | 66.37 | 1439 |
+
+Method: [`inst/bench/bench.R`](inst/bench/bench.R) runs each parse in a fresh `Rscript`
+under `/usr/bin/time -v`; time is the elapsed time of the parse call (median of 3 runs, 1 for
+NCIt), memory is the process's peak RSS including R itself. obor runs with `strict = FALSE`
+(cl.obo has malformed frames), ontologyIndex with `extract_tags = "everything"`, simona with
+its defaults (`is_a` only).
+
 ## Development
 
 ```sh
