@@ -10,3 +10,5 @@ vignettes/.quarto
 vignettes/*_files
 vignettes/*.html
 .lib/
+src/rust/vendor/
+src/.cargo/

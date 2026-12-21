@@ -1,0 +1,7 @@
+# Copied to src/.cargo/config.toml (CARGO_HOME) by Makevars when rust/vendor.tar.xz is
+# present. The directory is relative to src/, the parent of that .cargo directory.
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "rust/vendor"

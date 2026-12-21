@@ -27,6 +27,8 @@
 * New vignette `cancer.qmd`: NCIt neoplasm hierarchy and OncoTree slim, Mondo
   cancer terms mapped to NCIt and ICD-O, HPO tumor phenotypes. Runs on small
   NCIt, Mondo and HPO excerpts in `inst/extdata/` (provenance in its README).
+* Rust crates are vendored (`src/rust/vendor.tar.xz`) for offline installs;
+  requires rustc >= 1.81. Crate authors and licenses are in `inst/AUTHORS`.
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.
 * `inst/bench/bench.R` benchmarks `read_obo()` against ontologyIndex and
   simona on GO, Mondo, CL and NCIt; results are in the README.

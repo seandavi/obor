@@ -11,15 +11,26 @@ LIBDIR = $(TARGET_DIR)/$(TARGET)/$(subst dev,debug,$(PROFILE))
 STATLIB = $(LIBDIR)/libobor.a
 PKG_LIBS = -L$(LIBDIR) -lobor
 
-CARGO_BUILD_ARGS = --lib --profile $(PROFILE) $(FEATURE_FLAGS) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
+# The crates ship as rust/vendor.tar.xz (`just vendor`). When it's present, cargo
+# builds from it offline, with a CARGO_HOME inside the package (holding vendor-config.toml)
+# so nothing outside the package is read or written. Not on wasm: -Zbuild-std fetches std's
+# own crates from crates.io. CRAN caps build jobs at 2.
+VENDOR_CARGO_HOME = $(CURDIR)/.cargo
+CARGO_BUILD_ARGS = -j 2 --lib --profile $(PROFILE) $(FEATURE_FLAGS) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
 
 all: $(SHLIB) clean_intermediate
 
 $(SHLIB): $(STATLIB)
 
 # On wasm, CC/CFLAGS (emcc) apply to the wasm target only, so host build scripts
-# (psm, via pest) use the host compiler.
+# (any crate compiling C in build.rs) use the host compiler.
 $(STATLIB):
+	if [ -f ./rust/vendor.tar.xz ] && [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
+	  $(TAR) --extract --xz -f ./rust/vendor.tar.xz -C ./rust && \
+	    mkdir -p $(VENDOR_CARGO_HOME) && \
+	    cp ./rust/vendor-config.toml $(VENDOR_CARGO_HOME)/config.toml; \
+	fi
+
 	# In some environments, ~/.cargo/bin might not be included in PATH, so we need
 	# to set it here to ensure cargo can be invoked. It is appended to PATH and
 	# therefore is only used if cargo is absent from the user's PATH.
@@ -29,7 +40,8 @@ $(STATLIB):
 	  export RUSTFLAGS="$(RUSTFLAGS)" && \
 	  @BEFORE_CARGO_BUILD@ \
 	  if [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
-	    cargo build $(CARGO_BUILD_ARGS); \
+	    if [ -d ./rust/vendor ]; then export CARGO_HOME="$(VENDOR_CARGO_HOME)" && OFFLINE=--offline; fi && \
+	    cargo build $(CARGO_BUILD_ARGS) $${OFFLINE}; \
 	  else \
 	    unset CC CFLAGS && \
 	    export CC_wasm32_unknown_emscripten="$(CC)" CFLAGS_wasm32_unknown_emscripten="$(CFLAGS)" && \
@@ -40,9 +52,9 @@ $(STATLIB):
 	  fi
 
 clean_intermediate: $(SHLIB)
-	rm -f $(STATLIB)
+	rm -Rf $(STATLIB) ./rust/vendor $(VENDOR_CARGO_HOME)
 
 clean:
-	rm -Rf $(SHLIB) $(OBJECTS) $(STATLIB) ./rust/target
+	rm -Rf $(SHLIB) $(OBJECTS) $(STATLIB) ./rust/target ./rust/vendor $(VENDOR_CARGO_HOME)
 
 .PHONY: all clean_intermediate clean

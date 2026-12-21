@@ -3,6 +3,5 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
-  - package-ecosystem: cargo
-    directory: /src/rust
-    schedule: { interval: monthly }
+# No cargo updates: they'd need `just vendor` and must respect the MSRV. Update crates by hand
+# with `cargo update` (fallback resolver) + `just vendor`.

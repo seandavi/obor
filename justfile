@@ -45,6 +45,18 @@ check:
     cd check && R CMD build .. && _R_CHECK_FORCE_SUGGESTS_=false R CMD check --as-cran --no-manual obor_*.tar.gz
     Rscript -e 'BiocCheck::BiocCheck(list.files("check", "tar.gz$", full.names = TRUE), "new-package" = TRUE)'
 
+# Pack every crate in Cargo.lock into src/rust/vendor.tar.xz for offline builds (rerun after
+# changing Cargo.lock, and commit it with inst/AUTHORS). Reproducible: sorted, fixed mtime/owner.
+vendor: authors
+    cd src/rust && rm -rf vendor && cargo vendor -q --locked vendor > /dev/null
+    cd src/rust && tar --sort=name --mtime='1970-01-01 00:00:00Z' --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -cf - vendor | xz -9 -T1 > vendor.tar.xz
+    rm -rf src/rust/vendor
+    ls -l src/rust/vendor.tar.xz
+
+# List the bundled crates' versions, authors and licenses in inst/AUTHORS
+authors:
+    cargo metadata --format-version 1 --locked --manifest-path src/rust/Cargo.toml | python3 tools/authors.py > inst/AUTHORS
+
 # Point git at the repo's hooks
 hooks:
     git config core.hooksPath .githooks
