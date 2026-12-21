@@ -17,6 +17,7 @@ all: $(SHLIB) clean_intermediate
 
 $(SHLIB): $(STATLIB)
 
+# On wasm, CC/CFLAGS are emcc's; HOST_CC lets host build scripts (psm, via pest) use the host compiler.
 $(STATLIB):
 	# In some environments, ~/.cargo/bin might not be included in PATH, so we need
 	# to set it here to ensure cargo can be invoked. It is appended to PATH and
@@ -29,6 +30,7 @@ $(STATLIB):
 	  if [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
 	    cargo build $(CARGO_BUILD_ARGS); \
 	  else \
+	    export HOST_CC=cc HOST_CFLAGS="" && \
 	    export CARGO_PROFILE_DEV_PANIC="abort" && \
 	    export CARGO_PROFILE_RELEASE_PANIC="abort" && \
 	    export RUSTFLAGS="$(RUSTFLAGS) -Zdefault-visibility=hidden" && \
