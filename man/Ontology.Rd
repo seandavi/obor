@@ -48,20 +48,16 @@ An \code{Ontology} object.
 }
 \description{
 \code{Ontology} holds one ontology as a set of data frames that share the term
-\code{id} as a key. Objects are usually created by \code{\link[=read_obo]{read_obo()}}.
+\code{id} as a key. Objects are usually created by \code{\link[=read_obo]{read_obo()}} or
+\code{\link[=read_obograph]{read_obograph()}}, and read with the \link[=ontology-accessors]{accessor functions}.
 }
 \details{
 The class is registered with S4 as \code{"obor::Ontology"}, so S4 classes can
 use it as a slot type: \code{setClass("A", slots = c(ont = "obor::Ontology"))}.
 }
-\section{Computed properties}{
-
-\verb{@n_terms} and \verb{@n_edges} are read-only row counts.
-}
-
 \examples{
 ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
 ont
-ont@n_terms
-head(ont@edges)
+n_terms(ont)
+head(edges(ont))
 }

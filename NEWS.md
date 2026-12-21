@@ -5,6 +5,10 @@
   tables; `strict = FALSE` skips malformed frames with a warning.
 * `read_obo(threads =)` parses in parallel (`0L` = all cores); about 4x faster
   on GO and NCIt with 8 threads. WebAssembly builds parse sequentially.
+* Every part of an `Ontology` has a documented accessor: `terms()` (a method
+  for `stats::terms()`), `edges()`, `synonyms()`, `xrefs()`, `alt_ids()`,
+  `subsets()`, `replacements()`, `typedefs()`, `header()`, `n_terms()` and
+  `n_edges()`. Use these instead of `@`; the properties are internal.
 * `read_obograph()` reads OBO Graphs JSON (plain or gzip) into the same
   tables as `read_obo()`: OBO PURLs become CURIEs and relations their OBO
   short names (`part_of`). On GO every table matches `read_obo()`'s

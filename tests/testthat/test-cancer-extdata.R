@@ -7,7 +7,7 @@ test_that("cancer excerpts are valid OBO with their root terms", {
     for (file in names(roots)) {
         path <- system.file("extdata", file, package = "obor")
         expect_identical(nrow(validate_obo(path)), 0L, label = file)
-        ids <- read_obo(path, tables = character())@terms$id
+        ids <- terms(read_obo(path, tables = character()))$id
         expect_true(roots[[file]] %in% ids, label = file)
     }
 })

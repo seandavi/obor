@@ -12,4 +12,6 @@
   build offline; Makevars uses it when present. After any `Cargo.lock` change run `just vendor`
   (also regenerates `inst/AUTHORS`) and commit both. MSRV is `rust-version` in Cargo.toml; keep
   it in sync with DESCRIPTION's `SystemRequirements` and CI's `msrv` job.
+- Never use `@` on an `Ontology` outside `R/class-ontology.R`, including in docs, examples and
+  tests: use the accessors (`edges(x)`, ...). A new property needs a documented accessor.
 - Design: IDEA.md. Work is tracked in GitHub issues (label `tracking` for milestones).

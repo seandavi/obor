@@ -43,13 +43,13 @@ hp <- read_obo(extdata("hp-neoplasm-excerpt.obo.gz"))
 ncit
 ```
 
-`@edges` holds one row per `is_a` or `relationship` line. A breadth-first walk
+`edges()` holds one row per `is_a` or `relationship` line. A breadth-first walk
 over the `is_a` rows finds every descendant of a term and its depth below it:
 
 ```{r}
 #| label: descendants
 descendants <- function(ont, root) {
-    is_a <- ont@edges[ont@edges$relation == "is_a", ]
+    is_a <- edges(ont)[edges(ont)$relation == "is_a", ]
     children <- split(is_a$from, is_a$to)
     seen <- front <- root
     depth <- level <- 0L
@@ -69,8 +69,8 @@ descendants <- function(ont, root) {
 
 ```{r}
 #| label: ncit-branches
-term_name <- function(ont, ids) ont@terms$name[match(ids, ont@terms$id)]
-is_a <- ncit@edges[ncit@edges$relation == "is_a", ]
+term_name <- function(ont, ids) terms(ont)$name[match(ids, terms(ont)$id)]
+is_a <- edges(ncit)[edges(ncit)$relation == "is_a", ]
 branches <- is_a$from[is_a$to == "NCIT:C3262"]
 data.frame(id = branches, name = term_name(ncit, branches))
 ```
@@ -89,11 +89,11 @@ table(depth = neoplasm$depth)
 
 NCIt tags the terms that correspond to OncoTree tumor types and tissues with
 `subset: oncotree_slim`, which makes NCIt the bridge to the OncoTree codes used
-by cBioPortal and AACR GENIE. `@subsets` lists subset membership:
+by cBioPortal and AACR GENIE. `subsets()` lists subset membership:
 
 ```{r}
 #| label: oncotree-slim
-slim <- ncit@subsets$id[ncit@subsets$subset == "oncotree_slim"]
+slim <- subsets(ncit)$id[subsets(ncit)$subset == "oncotree_slim"]
 length(slim)
 table(neoplasm = slim %in% neoplasm$id)
 ```
@@ -104,7 +104,7 @@ terms without an `is_a` parent):
 ```{r}
 #| label: oncotree-outside
 outside <- setdiff(slim, neoplasm$id)
-tops <- setdiff(ncit@terms$id, is_a$from)
+tops <- setdiff(terms(ncit)$id, is_a$from)
 data.frame(
     top = term_name(ncit, tops),
     slim_terms = vapply(tops, function(top) {
@@ -134,14 +134,14 @@ table(parent_in_slim = parents$parent_in_slim)
 ## Mondo cancer terms mapped to NCIt and ICD-O
 
 Mondo's *cancer* (`MONDO:0004992`) branch carries `xref:` lines to NCIt,
-ICD-O, OncoTree and many other vocabularies. `@xrefs` keeps them, with
+ICD-O, OncoTree and many other vocabularies. `xrefs()` keeps them, with
 `source = "term"` for `xref:` lines (as opposed to references cited by a
 definition):
 
 ```{r}
 #| label: mondo-xrefs
 cancer <- descendants(mondo, "MONDO:0004992")
-xrefs <- mondo@xrefs[mondo@xrefs$source == "term", ]
+xrefs <- xrefs(mondo)[xrefs(mondo)$source == "term", ]
 xrefs <- xrefs[xrefs$id %in% cancer$id, ]
 xrefs$prefix <- sub(":.*", "", xrefs$xref)
 head(sort(table(xrefs$prefix), decreasing = TRUE), 10)
@@ -202,13 +202,13 @@ head(data.frame(
 
 In HPO, *Neoplasm* (`HP:0002664`) is the phenotypic abnormality above every
 tumor phenotype. Synonyms widen text matching against clinical notes;
-`@synonyms` gives each one's scope and, for some, a type such as `layperson`:
+`synonyms()` gives each one's scope and, for some, a type such as `layperson`:
 
 ```{r}
 #| label: hpo-neoplasm
 tumors <- descendants(hp, "HP:0002664")
 nrow(tumors)
-syn <- hp@synonyms[hp@synonyms$id %in% tumors$id, ]
+syn <- synonyms(hp)[synonyms(hp)$id %in% tumors$id, ]
 table(scope = syn$scope)
 table(type = syn$type, useNA = "ifany")
 ```

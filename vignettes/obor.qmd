@@ -25,13 +25,14 @@ ont <- read_obo(system.file("extdata", "mini.obo.gz", package = "obor"))
 ont
 ```
 
-Every table is a plain data frame keyed by term `id`:
+Each table has an accessor function that returns a plain data frame keyed by
+term `id` (see `?"ontology-accessors"` for all of them):
 
 ```{r}
 #| label: tables
-ont@terms[, c("id", "name", "namespace", "is_obsolete")]
-ont@edges
-merge(ont@synonyms, ont@terms[, c("id", "name")], by = "id")
+terms(ont)[, c("id", "name", "namespace", "is_obsolete")]
+edges(ont)
+merge(synonyms(ont), terms(ont)[, c("id", "name")], by = "id")
 ```
 
 Obsolete terms are kept (flagged by `is_obsolete`) so their suggested
@@ -39,7 +40,7 @@ replacements stay usable:
 
 ```{r}
 #| label: obsolete
-ont@replacements
+replacements(ont)
 ```
 
 ## Session info

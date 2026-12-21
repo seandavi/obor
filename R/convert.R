@@ -1,17 +1,17 @@
 #' Convert an Ontology to a simona DAG
 #'
 #' Builds a [simona::ontology_DAG][simona::create_ontology_DAG] from the
-#' `@edges` of `x`, for semantic similarity and DAG algorithms in 'simona'.
+#' edges of `x`, for semantic similarity and DAG algorithms in 'simona'.
 #'
 #' * Only edges whose `relation` is in `relations` are used. OBO edges run
 #'   from child (`from`) to parent (`to`).
-#' * Obsolete terms, and edges to terms outside `@terms` (e.g. imports), are
+#' * Obsolete terms, and edges to terms outside the term table (e.g. imports), are
 #'   dropped. Terms without any of the selected edges are not in the DAG.
 #' * If more than one term has no parent (GO has one root per namespace), simona
 #'   adds a super root `"~~all~~"` above them and says so unless
 #'   `verbose = FALSE`.
 #' * Term `id`, `name`, `namespace` and `definition` become the DAG's
-#'   `mcols()`; `@alt_ids` and `replaced_by` replacements become its
+#'   `mcols()`; alternative ids and `replaced_by` replacements become its
 #'   alternative terms.
 #'
 #' `S7::convert(x, simona::ontology_DAG)` calls `as_simona(x)` once simona is
@@ -30,26 +30,26 @@
 as_simona <- function(x, relations = "is_a", ...) {
     .check_installed("simona")
     stopifnot(S7::S7_inherits(x, Ontology), is.character(relations))
-    live <- x@terms$id[!x@terms$is_obsolete]
-    e <- x@edges
+    live <- terms(x)$id[!terms(x)$is_obsolete]
+    e <- edges(x)
     e <- e[e$relation %in% relations & e$from %in% live & e$to %in% live, ]
     if (!nrow(e)) {
         stop("no edges with relation ", paste(relations, collapse = ", "), call. = FALSE)
     }
-    h <- x@header
-    replaced <- x@replacements[x@replacements$kind == "replaced_by", ]
+    h <- header(x)
+    replaced <- replacements(x)[replacements(x)$kind == "replaced_by", ]
     dag <- simona::create_ontology_DAG(
         parents = e$to, children = e$from, relations = e$relation,
         source = paste(c(h[["ontology"]], h[["data-version"]]), collapse = ", "),
         alternative_terms = structure(
-            c(x@alt_ids$id, replaced$replacement),
-            names = c(x@alt_ids$alt_id, replaced$id)
+            c(alt_ids(x)$id, replaced$replacement),
+            names = c(alt_ids(x)$alt_id, replaced$id)
         ),
         ...
     )
     cols <- c("id", "name", "namespace", "definition")
-    meta <- x@terms[match(dag@terms, x@terms$id), cols]
-    meta$id <- dag@terms # the super root, if any
+    meta <- terms(x)[match(simona::dag_all_terms(dag), terms(x)$id), cols]
+    meta$id <- simona::dag_all_terms(dag) # the super root, if any
     simona::mcols(dag) <- meta
     dag
 }
@@ -59,7 +59,7 @@ as_simona <- function(x, relations = "is_a", ...) {
 #' Builds an [ontologyIndex::ontology_index()] from the terms and edges of
 #' `x`. Every term, obsolete ones included, is in the index, with its `name`
 #' and `obsolete` flag; `parents` comes from the edges whose `relation` is in
-#' `relations`. Edges to terms outside `@terms` (e.g. imports) are dropped,
+#' `relations`. Edges to terms outside the term table (e.g. imports) are dropped,
 #' as `ontology_index()` requires.
 #'
 #' `S7::convert(x, S7::new_S3_class("ontology_index"))` calls
@@ -67,7 +67,7 @@ as_simona <- function(x, relations = "is_a", ...) {
 #'
 #' @inheritParams as_simona
 #' @param ... Further term properties for [ontologyIndex::ontology_index()],
-#'   each a vector or list with one element per term of `x@terms`.
+#'   each a vector or list with one element per row of `terms(x)`.
 #' @returns An `ontology_index` object.
 #' @export
 #' @examplesIf requireNamespace("ontologyIndex", quietly = TRUE)
@@ -77,15 +77,15 @@ as_simona <- function(x, relations = "is_a", ...) {
 as_ontology_index <- function(x, relations = "is_a", ...) {
     .check_installed("ontologyIndex")
     stopifnot(S7::S7_inherits(x, Ontology), is.character(relations))
-    ids <- x@terms$id
-    e <- x@edges
+    ids <- terms(x)$id
+    e <- edges(x)
     e <- e[e$relation %in% relations & e$to %in% ids, ]
-    h <- x@header
+    h <- header(x)
     ontologyIndex::ontology_index(
         parents = split(e$to, factor(e$from, levels = ids)),
         id = ids,
-        name = x@terms$name,
-        obsolete = x@terms$is_obsolete,
+        name = terms(x)$name,
+        obsolete = terms(x)$is_obsolete,
         version = paste0(names(h), ": ", vapply(h, paste, "", collapse = " ")),
         ...
     )
@@ -104,11 +104,7 @@ as_ontology_index <- function(x, relations = "is_a", ...) {
 as_bioc_dataframes <- function(x) {
     .check_installed("S4Vectors")
     stopifnot(S7::S7_inherits(x, Ontology))
-    dfs <- lapply(.ontology_tables, function(p) {
-        S4Vectors::DataFrame(S7::prop(x, p), check.names = FALSE)
-    })
-    names(dfs) <- .ontology_tables
-    dfs
+    lapply(.tables(x), S4Vectors::DataFrame, check.names = FALSE)
 }
 
 .check_installed <- function(pkg) {
