@@ -18,7 +18,7 @@ out_dir <- if (length(args) > 1L) args[2L] else file.path("inst", "extdata")
 # Terms reachable from `start` over is_a edges, `depth` steps at most.
 # `down = TRUE` walks to children, `FALSE` to parents.
 is_a_closure <- function(ont, start, depth = Inf, down = TRUE) {
-    e <- ont@edges[ont@edges$relation == "is_a", ]
+    e <- edges(ont)[edges(ont)$relation == "is_a", ]
     nbr <- if (down) split(e$from, e$to) else split(e$to, e$from)
     seen <- front <- start
     while (length(front) && depth > 0) {
@@ -37,7 +37,7 @@ write_excerpt <- function(src, ont, ids, dest) {
     stanza_id <- substring(lines[starts + 1L], 5L)
     kind <- lines[starts]
 
-    rels <- unique(ont@edges$relation[ont@edges$from %in% ids])
+    rels <- unique(edges(ont)$relation[edges(ont)$from %in% ids])
     keep <- (kind == "[Term]" & stanza_id %in% ids) |
         (kind == "[Typedef]" & stanza_id %in% rels)
     rows <- unlist(Map(seq.int, starts[keep], ends[keep]), use.names = FALSE)
@@ -64,7 +64,7 @@ write_excerpt <- function(src, ont, ids, dest) {
 # hangs off its real tree below Neoplasm (NCIT:C3262).
 ncit_file <- file.path(data_dir, "ncit.obo")
 ncit <- read_obo(ncit_file, tables = c("edges", "subsets"), threads = 8L)
-oncotree <- ncit@subsets$id[ncit@subsets$subset == "oncotree_slim"]
+oncotree <- subsets(ncit)$id[subsets(ncit)$subset == "oncotree_slim"]
 ncit_ids <- is_a_closure(ncit, oncotree, down = FALSE)
 ncit_out <- file.path(out_dir, "ncit-neoplasm-excerpt.obo.gz")
 write_excerpt(ncit_file, ncit, ncit_ids, ncit_out)

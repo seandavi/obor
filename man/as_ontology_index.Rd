@@ -12,7 +12,7 @@ as_ontology_index(x, relations = "is_a", ...)
 \item{relations}{Edge relations to keep, e.g. \code{c("is_a", "part_of")}.}
 
 \item{...}{Further term properties for \code{\link[ontologyIndex:ontology_index]{ontologyIndex::ontology_index()}},
-each a vector or list with one element per term of \code{x@terms}.}
+each a vector or list with one element per row of \code{terms(x)}.}
 }
 \value{
 An \code{ontology_index} object.
@@ -21,7 +21,7 @@ An \code{ontology_index} object.
 Builds an \code{\link[ontologyIndex:ontology_index]{ontologyIndex::ontology_index()}} from the terms and edges of
 \code{x}. Every term, obsolete ones included, is in the index, with its \code{name}
 and \code{obsolete} flag; \code{parents} comes from the edges whose \code{relation} is in
-\code{relations}. Edges to terms outside \verb{@terms} (e.g. imports) are dropped,
+\code{relations}. Edges to terms outside the term table (e.g. imports) are dropped,
 as \code{ontology_index()} requires.
 }
 \details{

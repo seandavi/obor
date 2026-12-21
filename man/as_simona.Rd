@@ -19,19 +19,19 @@ An \code{ontology_DAG} object.
 }
 \description{
 Builds a \link[simona:create_ontology_DAG]{simona::ontology_DAG} from the
-\verb{@edges} of \code{x}, for semantic similarity and DAG algorithms in 'simona'.
+edges of \code{x}, for semantic similarity and DAG algorithms in 'simona'.
 }
 \details{
 \itemize{
 \item Only edges whose \code{relation} is in \code{relations} are used. OBO edges run
 from child (\code{from}) to parent (\code{to}).
-\item Obsolete terms, and edges to terms outside \verb{@terms} (e.g. imports), are
+\item Obsolete terms, and edges to terms outside the term table (e.g. imports), are
 dropped. Terms without any of the selected edges are not in the DAG.
 \item If more than one term has no parent (GO has one root per namespace), simona
 adds a super root \code{"~~all~~"} above them and says so unless
 \code{verbose = FALSE}.
 \item Term \code{id}, \code{name}, \code{namespace} and \code{definition} become the DAG's
-\code{mcols()}; \verb{@alt_ids} and \code{replaced_by} replacements become its
+\code{mcols()}; alternative ids and \code{replaced_by} replacements become its
 alternative terms.
 }
 

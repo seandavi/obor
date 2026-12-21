@@ -18,7 +18,10 @@ reference:
     contents:
       - read_obo
       - read_obograph
+  - title: Work with an Ontology
+    contents:
       - Ontology
+      - ontology-accessors
   - title: Validate
     contents:
       - validate_obo

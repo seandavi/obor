@@ -69,17 +69,20 @@ All heavy work—decompression, lexing, AST construction, filtering, and columna
 
 Rather than returning deeply nested ragged lists, `obor` stores normalized relational tables inside an S7 `Ontology` object:
 
-| Property | Type | Columns / Structure |
+| Accessor | Type | Columns / Structure |
 | :--- | :--- | :--- |
-| `@header` | `list` | `format_version`, `data_version`, `ontology`, `default_namespace`, `remark`, etc. |
-| `@terms` | `data.frame` | `id`, `name`, `namespace`, `definition`, `is_obsolete`, `replaced_by`, `comment` |
-| `@edges` | `data.frame` | `from`, `to`, `relation` (`is_a`, `part_of`, `regulates`, etc.) |
-| `@synonyms` | `data.frame` | `id`, `synonym`, `scope` (`EXACT`, `BROAD`, `NARROW`, `RELATED`), `type` |
-| `@xrefs` | `data.frame` | `id`, `xref`, `description` |
-| `@alt_ids` | `data.frame` | `id`, `alt_id` |
-| `@subsets` | `data.frame` | `id`, `subset` |
-| `@n_terms` | *computed* | `nrow(self@terms)` (read-only, zero extra memory) |
-| `@n_edges` | *computed* | `nrow(self@edges)` (read-only, zero extra memory) |
+| `header()` | `list` | `format_version`, `data_version`, `ontology`, `default_namespace`, `remark`, etc. |
+| `terms()` | `data.frame` | `id`, `name`, `namespace`, `definition`, `is_obsolete`, `replaced_by`, `comment` |
+| `edges()` | `data.frame` | `from`, `to`, `relation` (`is_a`, `part_of`, `regulates`, etc.) |
+| `synonyms()` | `data.frame` | `id`, `synonym`, `scope` (`EXACT`, `BROAD`, `NARROW`, `RELATED`), `type` |
+| `xrefs()` | `data.frame` | `id`, `xref`, `description` |
+| `alt_ids()` | `data.frame` | `id`, `alt_id` |
+| `subsets()` | `data.frame` | `id`, `subset` |
+| `n_terms()` | `integer` | row count of `terms()` |
+| `n_edges()` | `integer` | row count of `edges()` |
+
+Properties are internal: users, docs and code outside `R/class-ontology.R` go through the
+accessors, never `@` (lintr enforces this).
 
 ### S7 Class Sketch
 ```r
@@ -91,9 +94,7 @@ Ontology := S7::new_class(
     synonyms = S7::class_data.frame,
     xrefs    = S7::class_data.frame,
     alt_ids  = S7::class_data.frame,
-    subsets  = S7::class_data.frame,
-    n_terms  = S7::new_property(getter = function(self) nrow(self@terms)),
-    n_edges  = S7::new_property(getter = function(self) nrow(self@edges))
+    subsets  = S7::class_data.frame
   ),
   validator = function(self) {
     if (!"id" %in% names(self@terms)) {
