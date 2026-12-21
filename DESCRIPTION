@@ -1,0 +1,25 @@
+Package: obor
+Title: Fast OBO and OBO Graphs Ontology Parsing
+Version: 0.99.0
+Authors@R: person("Sean", "Davis", email = "seandavi@gmail.com",
+    role = c("aut", "cre"), comment = c(ORCID = "0000-0002-8991-6458"))
+Description: Parses biomedical ontologies in the OBO 1.4 flat file and OBO
+    Graphs JSON formats using the Rust 'fastobo' crates, and returns
+    normalized term, edge, synonym and cross-reference tables in an S7
+    'Ontology' object. Gzip-compressed files are decompressed on the fly.
+    Adapters convert the result for use with other ontology packages.
+License: MIT + file LICENSE
+biocViews: Software, Infrastructure, DataImport, Annotation
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: S7 (>= 1.0.0)
+Suggests:
+    quarto,
+    testthat (>= 3.0.0)
+VignetteBuilder: quarto
+Config/testthat/edition: 3
+SystemRequirements: Cargo (Rust's package manager), rustc, Quarto command
+    line tools (https://github.com/quarto-dev/quarto-cli)
+URL: https://github.com/seandavi/obor
+BugReports: https://github.com/seandavi/obor/issues
+Config/roxygen2/version: 8.1.0

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Fast checks that catch the usual CI failures. Skip with --no-verify if you must.
+set -euo pipefail
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+if grep -q '^src/rust/' <<<"$staged"; then
+  cargo fmt --manifest-path src/rust/Cargo.toml --check || {
+    echo "pre-commit: run 'just fmt'" >&2; exit 1; }
+fi
+
+# Generated files must be in sync with Rust signatures and roxygen comments.
+if grep -qE '^(src/rust/src/|R/)' <<<"$staged"; then
+  savvy-cli update . >/dev/null
+  Rscript -e 'suppressMessages(roxygen2::roxygenise(roclets = c("rd", "namespace")))' >/dev/null 2>&1
+  if ! git diff --quiet -- R/000-wrappers.R src/init.c src/rust/api.h NAMESPACE man; then
+    echo "pre-commit: generated files changed; review and 'git add' them:" >&2
+    git diff --stat -- R/000-wrappers.R src/init.c src/rust/api.h NAMESPACE man >&2
+    exit 1
+  fi
+fi
+
+r_files=$(grep -E '^(R|tests)/.*\.R$' <<<"$staged" | grep -v '000-wrappers.R' || true)
+if [ -n "$r_files" ]; then
+  Rscript -e 'l <- do.call(c, lapply(commandArgs(TRUE), lintr::lint)); print(l); quit(status = length(l) > 0)' $r_files
+fi

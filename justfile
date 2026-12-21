@@ -1,0 +1,42 @@
+# obor task runner. `just --list` for recipes.
+
+# ponytail: borrow Quarto's bundled pandoc for vignettes/README checks when pandoc isn't installed
+export RSTUDIO_PANDOC := env('RSTUDIO_PANDOC', `q=$(command -v quarto) && echo $(dirname $(readlink -f $q))/tools/x86_64 || true`)
+
+# Regenerate savvy wrappers and roxygen docs/NAMESPACE
+document:
+    savvy-cli update .
+    Rscript -e 'roxygen2::roxygenise()'
+
+# Install the package locally
+install:
+    R CMD INSTALL --no-multiarch .
+
+# Run the testthat suite against a fresh install
+test: install
+    Rscript -e 'testthat::test_local(".", stop_on_failure = TRUE)'
+
+# Rust unit tests (no R session)
+test-rust:
+    cargo test --manifest-path src/rust/Cargo.toml
+
+# Formatting and lints (what CI's lint job runs)
+lint:
+    cargo fmt --manifest-path src/rust/Cargo.toml --check
+    cargo clippy --manifest-path src/rust/Cargo.toml --all-targets -- -D warnings
+    Rscript -e 'l <- lintr::lint_package(); print(l); quit(status = length(l) > 0)'
+
+# Auto-format Rust and R code
+fmt:
+    cargo fmt --manifest-path src/rust/Cargo.toml
+    Rscript -e 'styler::style_pkg(indent_by = 4L, exclude_files = "R/000-wrappers.R")'
+
+# R CMD check as CRAN would, then BiocCheck
+check:
+    rm -rf check && mkdir check
+    cd check && R CMD build .. && _R_CHECK_FORCE_SUGGESTS_=false R CMD check --as-cran --no-manual obor_*.tar.gz
+    Rscript -e 'BiocCheck::BiocCheck(list.files("check", "tar.gz$", full.names = TRUE), "new-package" = TRUE)'
+
+# Point git at the repo's hooks
+hooks:
+    git config core.hooksPath .githooks

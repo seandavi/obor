@@ -1,0 +1,23 @@
+---
+title: "Getting started with obor"
+vignette: >
+  %\VignetteIndexEntry{Getting started with obor}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+`obor` reads biomedical ontologies (OBO 1.4 and OBO Graphs JSON) into
+normalized R tables. This vignette grows with the package; see the
+[tracking issues](https://github.com/seandavi/obor/issues?q=label%3Atracking).
+
+```{r}
+#| label: setup
+library(obor)
+```
+
+## Session info
+
+```{r}
+#| label: session-info
+sessionInfo()
+```

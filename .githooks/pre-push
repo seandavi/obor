@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cargo clippy --manifest-path src/rust/Cargo.toml --all-targets -q -- -D warnings
+just test

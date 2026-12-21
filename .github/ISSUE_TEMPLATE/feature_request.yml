@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a table, adapter, or capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: The analysis or workflow this would enable (cancer use cases welcome).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behavior

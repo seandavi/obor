@@ -1,0 +1,14 @@
+^src/rust/\.cargo$
+^src/rust/target$
+^src/Makevars$
+^src/Makevars\.win$
+^\.github$
+^\.githooks$
+^\.lintr$
+^justfile$
+^AGENTS\.md$
+^IDEA\.md$
+^LICENSE\.md$
+^check$
+^vignettes/\.quarto$
+^vignettes/.*_files$

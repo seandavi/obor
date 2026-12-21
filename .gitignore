@@ -1,0 +1,11 @@
+.Rproj.user
+.Rhistory
+.RData
+src/rust/target/
+check/
+*.tar.gz
+docs/
+inst/doc
+vignettes/.quarto
+vignettes/*_files
+vignettes/*.html
