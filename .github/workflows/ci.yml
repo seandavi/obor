@@ -44,6 +44,20 @@ jobs:
         env:
           LINTR_ERROR_ON_LINT: true
 
+  # Oldest rustc we support: must match `rust-version` in src/rust/Cargo.toml.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.81"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src/rust
+      - run: cargo build --locked --manifest-path src/rust/Cargo.toml
+      - run: cargo test --locked --manifest-path src/rust/Cargo.toml
+
   # The same build r-universe (and so Bioconductor) runs: source + vignettes, R CMD check and
   # binaries on Linux/Windows/macOS, WebAssembly, and BiocCheck.
   r-universe:
@@ -57,10 +71,11 @@ jobs:
 
   # Single required status check for branch protection.
   ci-ok:
-    needs: [lint, r-universe]
+    needs: [lint, msrv, r-universe]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo 'lint=${{ needs.lint.result }} r-universe=${{ needs.r-universe.result }}'
-          [ '${{ needs.lint.result }}' = success ] && [ '${{ needs.r-universe.result }}' = success ]
+          echo 'lint=${{ needs.lint.result }} msrv=${{ needs.msrv.result }} r-universe=${{ needs.r-universe.result }}'
+          [ '${{ needs.lint.result }}' = success ] && [ '${{ needs.msrv.result }}' = success ] &&
+            [ '${{ needs.r-universe.result }}' = success ]

@@ -8,3 +8,9 @@
 # "hidden files and directories" NOTE.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "link-arg=/FORCE:UNRESOLVED"]
+
+# Resolve dependencies to versions that support `rust-version` in Cargo.toml (the MSRV),
+# so `cargo update` run from src/rust doesn't raise it. CI's msrv job builds with exactly
+# that rustc (--locked), which catches bumps from elsewhere (e.g. Dependabot).
+[resolver]
+incompatible-rust-versions = "fallback"
