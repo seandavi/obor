@@ -19,3 +19,5 @@
   cancer terms mapped to NCIt and ICD-O, HPO tumor phenotypes. Runs on small
   NCIt, Mondo and HPO excerpts in `inst/extdata/` (provenance in its README).
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.
+* `inst/bench/bench.R` benchmarks `read_obo()` against ontologyIndex and
+  simona on GO, Mondo, CL and NCIt; results are in the README.
