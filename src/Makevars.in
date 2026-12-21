@@ -23,7 +23,7 @@ all: $(SHLIB) clean_intermediate
 $(SHLIB): $(STATLIB)
 
 # On wasm, CC/CFLAGS (emcc) apply to the wasm target only, so host build scripts
-# (psm, via pest) use the host compiler.
+# (any crate compiling C in build.rs) use the host compiler.
 $(STATLIB):
 	if [ -f ./rust/vendor.tar.xz ] && [ "$(TARGET)" != "wasm32-unknown-emscripten" ]; then \
 	  $(TAR) --extract --xz -f ./rust/vendor.tar.xz -C ./rust && \

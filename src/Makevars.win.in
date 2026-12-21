@@ -25,7 +25,7 @@ all: $(SHLIB) clean_intermediate
 $(SHLIB): $(STATLIB)
 
 # R's CC/CFLAGS are scoped to the target: on windows-arm64 the host toolchain is
-# MSVC, and host build scripts (stacker, via pest) can't use Rtools' clang.
+# MSVC, and host build scripts that compile C can't use Rtools' clang.
 $(STATLIB):
 	# When the GNU toolchain is used (i.e. on CRAN), -lgcc_eh is specified for
 	# building proc-macro2, but Rtools doesn't contain libgcc_eh. This isn't used
