@@ -39,8 +39,8 @@ NULL
 
 #' Parse an OBO file into a named list of column lists, plus `errors`.
 #' @noRd
-`parse_obo` <- function(`path`, `tables`, `include_obsolete`, `strict`) {
-  .Call(savvy_parse_obo__impl, `path`, `tables`, `include_obsolete`, `strict`)
+`parse_obo` <- function(`path`, `tables`, `include_obsolete`, `strict`, `threads`) {
+  .Call(savvy_parse_obo__impl, `path`, `tables`, `include_obsolete`, `strict`, `threads`)
 }
 
 #' Version of the compiled Rust crate, for bug reports.

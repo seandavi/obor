@@ -22,12 +22,19 @@ fn parse_obo(
     tables: StringSexp,
     include_obsolete: bool,
     strict: bool,
+    threads: i32,
 ) -> savvy::Result<savvy::Sexp> {
     let tables = tables.to_vec();
+    let threads = match usize::try_from(threads) {
+        Ok(0) => std::thread::available_parallelism().map_or(1, |n| n.get()),
+        Ok(n) => n,
+        Err(_) => return Err(savvy::Error::new("threads must be >= 0")),
+    };
     let opt = obo::Options {
         tables: &tables,
         include_obsolete,
         strict,
+        threads,
     };
     let reader = obo::open(path).map_err(|e| savvy::Error::new(format!("{path}: {e}")))?;
     let parsed = obo::parse(reader, &opt).map_err(savvy::Error::new)?;

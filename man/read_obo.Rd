@@ -4,7 +4,13 @@
 \alias{read_obo}
 \title{Read an OBO 1.4 ontology}
 \usage{
-read_obo(path, tables = "all", include_obsolete = TRUE, strict = TRUE)
+read_obo(
+  path,
+  tables = "all",
+  include_obsolete = TRUE,
+  strict = TRUE,
+  threads = getOption("obor.threads", 1L)
+)
 }
 \arguments{
 \item{path}{Path or URL of an \code{.obo} or \code{.obo.gz} file. URLs are
@@ -21,6 +27,11 @@ The default \code{TRUE} keeps their \code{replaced_by} and \code{consider} rows 
 
 \item{strict}{If \code{TRUE} (the default), the first malformed frame is an
 error. If \code{FALSE}, malformed frames are skipped with a warning.}
+
+\item{threads}{Number of parser threads. \code{1L} parses sequentially, \code{0L}
+uses every core. Defaults to \code{getOption("obor.threads", 1L)}. Large files
+(NCIt, GO) parse several times faster with more threads; WebAssembly
+builds always parse sequentially.}
 }
 \value{
 An \link{Ontology}. Terms without a \verb{namespace:} get the header's

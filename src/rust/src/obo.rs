@@ -122,6 +122,8 @@ pub struct Options<'a> {
     pub include_obsolete: bool,
     /// Stop at the first bad frame instead of skipping it.
     pub strict: bool,
+    /// Parser threads; 1 = sequential. Ignored (sequential) on wasm32.
+    pub threads: usize,
 }
 
 /// Open a file, transparently gunzipping it if it starts with the gzip magic bytes.
@@ -167,6 +169,28 @@ fn spec(name: &str) -> &'static [&'static str] {
     }
 }
 
+type Frames = Box<dyn Iterator<Item = Result<Frame, Error>>>;
+
+#[cfg(not(target_arch = "wasm32"))]
+fn frames(reader: Box<dyn BufRead>, threads: usize) -> Frames {
+    use fastobo::parser::{Parser, ThreadedParser};
+    match std::num::NonZeroUsize::new(threads) {
+        Some(n) if n.get() > 1 => {
+            let mut p = ThreadedParser::with_threads(reader, n);
+            // Ordered mode keeps file order and, unlike unordered mode, keeps
+            // going after a bad frame, which strict = FALSE relies on.
+            p.ordered(true);
+            Box::new(p)
+        }
+        _ => Box::new(SequentialParser::from(reader)),
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn frames(reader: Box<dyn BufRead>, _threads: usize) -> Frames {
+    Box::new(SequentialParser::from(reader))
+}
+
 fn location(e: &Error) -> (usize, usize) {
     if let Error::SyntaxError {
         error: SyntaxError::ParserError { error },
@@ -187,7 +211,7 @@ pub fn parse(reader: Box<dyn BufRead>, opt: &Options) -> Result<Parsed, String> 
         .collect();
     let mut errors = Vec::new();
 
-    for frame in SequentialParser::from(reader) {
+    for frame in frames(reader, opt.threads) {
         match frame {
             Ok(Frame::Header(h)) => {
                 for c in h.iter() {
@@ -383,6 +407,7 @@ is_transitive: true
                 tables: &TABLES,
                 include_obsolete: true,
                 strict: true,
+                threads: 1,
             },
         )
         .unwrap();
@@ -414,6 +439,7 @@ is_transitive: true
                 tables: &["terms"],
                 include_obsolete: false,
                 strict: true,
+                threads: 1,
             },
         )
         .unwrap();
@@ -428,6 +454,7 @@ is_transitive: true
             tables: &TABLES,
             include_obsolete: true,
             strict: true,
+            threads: 1,
         };
         assert!(run(&bad, &all).is_err());
         let p = run(
@@ -441,6 +468,24 @@ is_transitive: true
         assert_eq!(p.errors.len(), 1);
         assert!(p.errors[0].line > 0);
         assert_eq!(p.tables[1].1.nrow(), 2); // the bad frame is skipped
+    }
+
+    #[test]
+    fn threaded_matches_sequential() {
+        let bad = DOC.replace("xref: X:9 \"nine\"", "xref: http://x.org/a\\:b");
+        for doc in [DOC.to_owned(), bad] {
+            let opt = |threads| Options {
+                tables: &TABLES,
+                include_obsolete: true,
+                strict: false,
+                threads,
+            };
+            let (a, b) = (run(&doc, &opt(1)).unwrap(), run(&doc, &opt(4)).unwrap());
+            assert_eq!(a.errors.len(), b.errors.len());
+            for (table, col) in [("terms", "id"), ("edges", "to"), ("xrefs", "xref")] {
+                assert_eq!(strs(&a, table, col), strs(&b, table, col));
+            }
+        }
     }
 
     #[test]

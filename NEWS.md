@@ -3,4 +3,6 @@
 * `read_obo()` parses OBO 1.4 (plain or gzip) into an S7 `Ontology` with
   terms, edges, synonyms, xrefs, alt_ids, subsets, replacements and typedefs
   tables; `strict = FALSE` skips malformed frames with a warning.
+* `read_obo(threads =)` parses in parallel (`0L` = all cores); about 4x faster
+  on GO and NCIt with 8 threads. WebAssembly builds parse sequentially.
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.

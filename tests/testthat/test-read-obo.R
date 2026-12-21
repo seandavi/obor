@@ -52,3 +52,15 @@ test_that("malformed frames error when strict and warn otherwise", {
 test_that("missing files give a clear error", {
     expect_error(read_obo("no/such/file.obo"), "file not found")
 })
+
+test_that("threaded parsing gives the same result", {
+    a <- read_obo(mini)
+    b <- read_obo(mini, threads = 4L)
+    expect_identical(b@terms, a@terms)
+    expect_identical(b@edges, a@edges)
+    expect_warning(
+        read_obo(test_path("fixtures", "bad.obo"), strict = FALSE, threads = 2L),
+        "skipped 1"
+    )
+    expect_error(read_obo(mini, threads = -1L))
+})
