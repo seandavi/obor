@@ -5,6 +5,12 @@
   tables; `strict = FALSE` skips malformed frames with a warning.
 * `read_obo(threads =)` parses in parallel (`0L` = all cores); about 4x faster
   on GO and NCIt with 8 threads. WebAssembly builds parse sequentially.
+* `read_obograph()` reads OBO Graphs JSON (plain or gzip) into the same
+  tables as `read_obo()`: OBO PURLs become CURIEs and relations their OBO
+  short names (`part_of`). On GO every table matches `read_obo()`'s
+  except 5 rows that differ in whitespace or escaping, and the 71 MB
+  `go-basic.json` reads in about 0.6 s. Typedef `is_transitive` and
+  `is_symmetric` are `NA`, as OBO Graphs does not record them.
 * `validate_obo()` lists every malformed frame (line, column, message)
   without building tables.
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.

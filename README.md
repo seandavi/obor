@@ -30,6 +30,9 @@ ont
 ont@terms     # id, name, namespace, definition, comment, is_obsolete
 ont@edges     # from, to, relation (is_a, part_of, ...)
 ont@xrefs     # e.g. Mondo -> NCIt / ICD-O mappings for cancer terms
+
+# OBO Graphs JSON gives the same tables
+go <- read_obograph("http://purl.obolibrary.org/obo/go/go-basic.json")
 ```
 
 ## Development

@@ -15,14 +15,15 @@ use fastobo::syntax::pest::error::LineColLocation;
 /// One column of a table.
 pub enum Col {
     Str(Vec<Option<String>>),
-    Lgl(Vec<bool>),
+    /// `None` is NA: OBO Graphs JSON has no transitivity/symmetry flags.
+    Lgl(Vec<Option<bool>>),
     Int(Vec<i32>),
 }
 
 /// A cell value pushed by `Table::row`.
 pub enum V<'a> {
     S(Option<&'a str>),
-    B(bool),
+    B(Option<bool>),
 }
 
 /// A named set of equal-length columns.
@@ -34,7 +35,7 @@ pub struct Table {
 
 impl Table {
     /// `spec` lists column names; a leading `?` marks a logical column.
-    fn new(spec: &[&'static str], keep: bool) -> Self {
+    pub(crate) fn new(spec: &[&'static str], keep: bool) -> Self {
         let cols = spec
             .iter()
             .map(|n| match n.strip_prefix('?') {
@@ -45,7 +46,7 @@ impl Table {
         Table { cols, keep }
     }
 
-    fn row(&mut self, vals: &[V]) {
+    pub(crate) fn row(&mut self, vals: &[V]) {
         if !self.keep {
             return;
         }
@@ -140,7 +141,7 @@ pub fn open(path: &str) -> std::io::Result<Box<dyn BufRead>> {
     })
 }
 
-fn spec(name: &str) -> &'static [&'static str] {
+pub(crate) fn spec(name: &str) -> &'static [&'static str] {
     match name {
         "header" => &["tag", "value"],
         "terms" => &[
@@ -306,7 +307,7 @@ fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) 
         V::S(ns.as_deref()),
         V::S(def.as_deref()),
         V::S(comment.as_deref()),
-        V::B(obsolete),
+        V::B(Some(obsolete)),
     ]);
 }
 
@@ -344,9 +345,9 @@ fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
         V::S(Some(&id)),
         V::S(name.as_deref()),
         V::S(ns.as_deref()),
-        V::B(trans),
-        V::B(sym),
-        V::B(obs),
+        V::B(Some(trans)),
+        V::B(Some(sym)),
+        V::B(Some(obs)),
     ]);
 }
 

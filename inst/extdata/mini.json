@@ -1,0 +1,109 @@
+{
+  "graphs": [
+    {
+      "id": "http://purl.obolibrary.org/obo/mini.owl",
+      "meta": {
+        "basicPropertyValues": [
+          {"pred": "http://www.geneontology.org/formats/oboInOwl#default-namespace", "val": "mini"},
+          {"pred": "http://www.geneontology.org/formats/oboInOwl#hasOBOFormatVersion", "val": "1.4"},
+          {"pred": "http://www.w3.org/2000/01/rdf-schema#comment", "val": "A toy ontology for obor examples and tests; ids are invented."}
+        ],
+        "version": "http://purl.obolibrary.org/obo/mini/2026-12-21/mini.owl"
+      },
+      "nodes": [
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000001",
+          "lbl": "neoplasm",
+          "type": "CLASS",
+          "meta": {
+            "definition": {"val": "An abnormal mass of tissue.", "xrefs": ["PMID:0000001"]},
+            "synonyms": [
+              {"pred": "hasExactSynonym", "val": "tumor"},
+              {"synonymType": "http://purl.obolibrary.org/obo/mini#abbrev", "pred": "hasExactSynonym", "val": "NEO"}
+            ],
+            "xrefs": [
+              {
+                "val": "NCIT:C3262",
+                "meta": {"basicPropertyValues": [{"pred": "http://www.w3.org/2000/01/rdf-schema#label", "val": "Neoplasm"}]}
+              }
+            ]
+          }
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000002",
+          "lbl": "carcinoma",
+          "type": "CLASS",
+          "meta": {
+            "definition": {"val": "A neoplasm of epithelial origin."},
+            "subsets": ["http://purl.obolibrary.org/obo/mini#slim"],
+            "xrefs": [{"val": "NCIT:C2916"}],
+            "basicPropertyValues": [
+              {"pred": "http://www.geneontology.org/formats/oboInOwl#hasAlternativeId", "val": "MINI:0000020"}
+            ]
+          }
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000003",
+          "lbl": "lung carcinoma",
+          "type": "CLASS",
+          "meta": {
+            "comments": ["Used for testing relationship edges."],
+            "basicPropertyValues": [
+              {"pred": "http://www.geneontology.org/formats/oboInOwl#hasOBONamespace", "val": "disease"}
+            ]
+          }
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000004",
+          "lbl": "lung",
+          "type": "CLASS"
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000005",
+          "lbl": "lung tumor",
+          "type": "CLASS",
+          "meta": {
+            "basicPropertyValues": [
+              {"pred": "http://purl.obolibrary.org/obo/IAO_0100001", "val": "http://purl.obolibrary.org/obo/MINI_0000003"},
+              {"pred": "http://www.geneontology.org/formats/oboInOwl#consider", "val": "http://purl.obolibrary.org/obo/MINI_0000001"}
+            ],
+            "deprecated": true
+          }
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/MINI_0000020",
+          "type": "CLASS",
+          "meta": {
+            "basicPropertyValues": [
+              {"pred": "http://purl.obolibrary.org/obo/IAO_0000231", "val": "http://purl.obolibrary.org/obo/IAO_0000227"},
+              {"pred": "http://purl.obolibrary.org/obo/IAO_0100001", "val": "http://purl.obolibrary.org/obo/MINI_0000002"}
+            ],
+            "deprecated": true
+          }
+        },
+        {
+          "id": "http://purl.obolibrary.org/obo/mini#part_of",
+          "lbl": "part of",
+          "type": "PROPERTY",
+          "propertyType": "OBJECT",
+          "meta": {
+            "basicPropertyValues": [
+              {"pred": "http://www.geneontology.org/formats/oboInOwl#shorthand", "val": "part_of"}
+            ]
+          }
+        },
+        {
+          "id": "http://www.geneontology.org/formats/oboInOwl#hasOBONamespace",
+          "lbl": "has_obo_namespace",
+          "type": "PROPERTY",
+          "propertyType": "ANNOTATION"
+        }
+      ],
+      "edges": [
+        {"sub": "http://purl.obolibrary.org/obo/MINI_0000002", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MINI_0000001"},
+        {"sub": "http://purl.obolibrary.org/obo/MINI_0000003", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MINI_0000002"},
+        {"sub": "http://purl.obolibrary.org/obo/MINI_0000003", "pred": "http://purl.obolibrary.org/obo/mini#part_of", "obj": "http://purl.obolibrary.org/obo/MINI_0000004"}
+      ]
+    }
+  ]
+}

@@ -44,6 +44,11 @@ SEXP savvy_parse_obo__impl(SEXP c_arg__path, SEXP c_arg__tables, SEXP c_arg__inc
     return handle_result(res);
 }
 
+SEXP savvy_parse_obograph__impl(SEXP c_arg__path, SEXP c_arg__tables, SEXP c_arg__include_obsolete) {
+    SEXP res = savvy_parse_obograph__ffi(c_arg__path, c_arg__tables, c_arg__include_obsolete);
+    return handle_result(res);
+}
+
 SEXP savvy_rust_info__impl(void) {
     SEXP res = savvy_rust_info__ffi();
     return handle_result(res);
@@ -52,6 +57,7 @@ SEXP savvy_rust_info__impl(void) {
 
 static const R_CallMethodDef CallEntries[] = {
     {"savvy_parse_obo__impl", (DL_FUNC) &savvy_parse_obo__impl, 5},
+    {"savvy_parse_obograph__impl", (DL_FUNC) &savvy_parse_obograph__impl, 3},
     {"savvy_rust_info__impl", (DL_FUNC) &savvy_rust_info__impl, 0},
     {NULL, NULL, 0}
 };
