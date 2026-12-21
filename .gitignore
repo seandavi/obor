@@ -9,3 +9,4 @@ inst/doc
 vignettes/.quarto
 vignettes/*_files
 vignettes/*.html
+.lib/

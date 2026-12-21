@@ -8,13 +8,21 @@ document:
     savvy-cli update .
     Rscript -e 'roxygen2::roxygenise()'
 
-# Install the package locally
-install:
-    R CMD INSTALL --no-multiarch .
+# Per-worktree library, so parallel worktrees don't overwrite each other's install
+lib := justfile_directory() / ".lib"
 
-# Run the testthat suite against a fresh install
+# Install the package (release build) into ./.lib
+install:
+    mkdir -p {{lib}}
+    R CMD INSTALL --no-multiarch -l {{lib}} .
+
+# Run the testthat suite against the ./.lib install
 test: install
-    Rscript -e 'testthat::test_local(".", stop_on_failure = TRUE)'
+    R_LIBS={{lib}} Rscript -e 'testthat::test_dir("tests/testthat", package = "obor", load_package = "installed", stop_on_failure = TRUE)'
+
+# R session using this worktree's install
+r: install
+    R_LIBS={{lib}} R
 
 # Rust unit tests (no R session)
 test-rust:
