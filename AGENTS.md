@@ -8,4 +8,8 @@
   to run against this worktree's build. Don't `R CMD INSTALL` into the shared user library.
 - Local gate before pushing: `just lint test`. CI runs r-universe's own build workflow
   (`.github/workflows/ci.yml`), including BiocCheck and a WebAssembly build.
+- Crates are vendored in `src/rust/vendor.tar.xz` (committed, ~2.5 MB) so CRAN/Bioconductor
+  build offline; Makevars uses it when present. After any `Cargo.lock` change run `just vendor`
+  (also regenerates `inst/AUTHORS`) and commit both. MSRV is `rust-version` in Cargo.toml; keep
+  it in sync with DESCRIPTION's `SystemRequirements` and CI's `msrv` job.
 - Design: IDEA.md. Work is tracked in GitHub issues (label `tracking` for milestones).

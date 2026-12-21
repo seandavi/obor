@@ -15,6 +15,11 @@ PKG_LIBS = -L$(LIBDIR) -lobor -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -ls
 # to overwrite it via configuration.
 CARGO_LINKER = x86_64-w64-mingw32.static.posix-gcc.exe
 
+# The crates ship as rust/vendor.tar.xz (`just vendor`). When it's present, cargo
+# builds from it offline, with a CARGO_HOME inside the package (holding vendor-config.toml)
+# so nothing outside the package is read or written. CRAN caps build jobs at 2.
+VENDOR_CARGO_HOME = $(CURDIR)/.cargo
+
 all: $(SHLIB) clean_intermediate
 
 $(SHLIB): $(STATLIB)
@@ -27,17 +32,24 @@ $(STATLIB):
 	# in actual, but we need this tweak to please the compiler.
 	mkdir -p $(LIBDIR)/libgcc_mock && touch $(LIBDIR)/libgcc_mock/libgcc_eh.a
 
+	if [ -f ./rust/vendor.tar.xz ]; then \
+	  $(TAR) --extract --xz -f ./rust/vendor.tar.xz -C ./rust && \
+	    mkdir -p $(VENDOR_CARGO_HOME) && \
+	    cp ./rust/vendor-config.toml $(VENDOR_CARGO_HOME)/config.toml; \
+	fi
+
 	export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER="$(CARGO_LINKER)" && \
 	  export LIBRARY_PATH="$${LIBRARY_PATH};$(LIBDIR)/libgcc_mock" && \
 	  unset CC CFLAGS && \
 	  export CC_$(subst -,_,$(TARGET))="$(CC)" CFLAGS_$(subst -,_,$(TARGET))="$(CFLAGS)" && \
 	  export RUSTFLAGS="$(RUSTFLAGS)" && \
-	  cargo build --target $(TARGET) --lib --profile $(PROFILE) $(FEATURE_FLAGS) --manifest-path ./rust/Cargo.toml --target-dir $(TARGET_DIR)
+	  if [ -d ./rust/vendor ]; then export CARGO_HOME="$(VENDOR_CARGO_HOME)" && OFFLINE=--offline; fi && \
+	  cargo build -j 2 $${OFFLINE} --target $(TARGET) --lib --profile $(PROFILE) $(FEATURE_FLAGS) --manifest-path ./rust/Cargo.toml --target-dir $(TARGET_DIR)
 
 clean_intermediate: $(SHLIB)
-	rm -f $(STATLIB)
+	rm -Rf $(STATLIB) ./rust/vendor $(VENDOR_CARGO_HOME)
 
 clean:
-	rm -Rf $(SHLIB) $(OBJECTS) $(STATLIB) ./rust/target
+	rm -Rf $(SHLIB) $(OBJECTS) $(STATLIB) ./rust/target ./rust/vendor $(VENDOR_CARGO_HOME)
 
 .PHONY: all clean_intermediate clean
