@@ -49,16 +49,12 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
         is.numeric(threads), length(threads) == 1L, !is.na(threads), threads >= 0
     )
 
-    if (grepl("^(https?|ftp)://", path)) {
+    if (.is_url(path)) {
         tmp <- tempfile("obor-")
         on.exit(unlink(tmp), add = TRUE)
-        utils::download.file(path, tmp, mode = "wb", quiet = TRUE)
-        path <- tmp
+        path <- .download(path, tmp)
     }
-    path <- path.expand(path)
-    if (!file.exists(path)) {
-        stop("file not found: ", path, call. = FALSE)
-    }
+    path <- .check_file(path)
 
     res <- parse_obo(
         path, c("header", "terms", tables), include_obsolete, strict,
@@ -98,4 +94,43 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
         n, if (n > 1L) "s" else "", paste(first, collapse = ", "),
         if (n > 3L) ", ..." else ""
     ), call. = FALSE)
+}
+
+#' Check an OBO file's syntax
+#'
+#' Parses `path` without building any tables and reports every frame that
+#' fails to parse. Use it to vet a file before [read_obo()], or to find the
+#' lines to fix.
+#'
+#' @inheritParams read_obo
+#' @returns A data frame with one row per malformed frame: `line` and
+#'   `column` of the first error in the frame, and the parser's `message`.
+#'   Zero rows means the file is syntactically valid.
+#' @export
+#' @examples
+#' validate_obo(system.file("extdata", "mini.obo", package = "obor"))
+validate_obo <- function(path, threads = getOption("obor.threads", 1L)) {
+    stopifnot(is.character(path), length(path) == 1L, !is.na(path))
+    if (.is_url(path)) {
+        tmp <- tempfile("obor-")
+        on.exit(unlink(tmp), add = TRUE)
+        path <- .download(path, tmp)
+    }
+    res <- parse_obo(.check_file(path), character(), TRUE, FALSE, as.integer(threads))
+    list2DF(res$errors)
+}
+
+.is_url <- function(path) grepl("^(https?|ftp)://", path)
+
+.download <- function(url, dest) {
+    utils::download.file(url, dest, mode = "wb", quiet = TRUE)
+    dest
+}
+
+.check_file <- function(path) {
+    path <- path.expand(path)
+    if (!file.exists(path)) {
+        stop("file not found: ", path, call. = FALSE)
+    }
+    path
 }
