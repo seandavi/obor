@@ -6,7 +6,7 @@
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 
-use fastobo::ast::{Frame, TermClause, TermFrame, TypedefClause, TypedefFrame};
+use fastobo::ast::{Frame, Ident, TermClause, TermFrame, TypedefClause, TypedefFrame};
 use fastobo::error::{Error, SyntaxError};
 use fastobo::parser::SequentialParser;
 use fastobo::semantics::OboClause;
@@ -250,7 +250,7 @@ fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) 
     if obsolete && !include_obsolete {
         return;
     }
-    let id = f.id().as_inner().to_string();
+    let id = sub_ident(f.id().as_inner());
     let id = Some(id.as_str());
     let (mut name, mut ns, mut def, mut comment) = (None, None, None, None);
 
@@ -260,7 +260,7 @@ fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) 
                 name.get_or_insert_with(|| n.as_str().to_owned());
             }
             TermClause::Namespace(n) => {
-                ns.get_or_insert_with(|| n.to_string());
+                ns.get_or_insert_with(|| sub_ident(&**n));
             }
             TermClause::Def(d) => {
                 def.get_or_insert_with(|| d.text().as_str().to_owned());
@@ -273,31 +273,32 @@ fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) 
             }
             TermClause::IsA(p) => {
                 t[2].1
-                    .row(&[V::S(id), V::S(Some(&p.to_string())), V::S(Some("is_a"))])
+                    .row(&[V::S(id), V::S(Some(&sub_ident(&**p))), V::S(Some("is_a"))])
             }
             TermClause::Relationship(r, p) => t[2].1.row(&[
                 V::S(id),
-                V::S(Some(&p.to_string())),
-                V::S(Some(&r.to_string())),
+                V::S(Some(&sub_ident(&**p))),
+                V::S(Some(&sub_ident(&**r))),
             ]),
             TermClause::Synonym(s) => t[3].1.row(&[
                 V::S(id),
                 V::S(Some(s.description().as_str())),
                 V::S(Some(&s.scope().to_string())),
-                V::S(s.ty().map(|x| x.to_string()).as_deref()),
+                V::S(s.ty().map(sub_ident).as_deref()),
             ]),
             TermClause::Xref(x) => xref(&mut t[4].1, id, x, "term"),
-            TermClause::AltId(a) => t[5].1.row(&[V::S(id), V::S(Some(&a.to_string()))]),
-            TermClause::Subset(s) => t[6].1.row(&[V::S(id), V::S(Some(&s.to_string()))]),
+            TermClause::AltId(a) => t[5].1.row(&[V::S(id), V::S(Some(&ident(a)))]),
+            TermClause::Subset(s) => t[6].1.row(&[V::S(id), V::S(Some(&sub_ident(&**s)))]),
             TermClause::ReplacedBy(r) => t[7].1.row(&[
                 V::S(id),
-                V::S(Some(&r.to_string())),
+                V::S(Some(&sub_ident(&**r))),
                 V::S(Some("replaced_by")),
             ]),
-            TermClause::Consider(r) => {
-                t[7].1
-                    .row(&[V::S(id), V::S(Some(&r.to_string())), V::S(Some("consider"))])
-            }
+            TermClause::Consider(r) => t[7].1.row(&[
+                V::S(id),
+                V::S(Some(&sub_ident(&**r))),
+                V::S(Some("consider")),
+            ]),
             _ => {}
         }
     }
@@ -311,10 +312,23 @@ fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) 
     ]);
 }
 
+/// An identifier's value without OBO escapes (`Display` re-escapes, e.g. `35\\:1`).
+pub(crate) fn ident(i: &Ident) -> String {
+    match i {
+        Ident::Prefixed(p) => format!("{}:{}", p.prefix(), p.local()),
+        Ident::Unprefixed(u) => u.as_str().to_owned(),
+        Ident::Url(u) => u.as_str().to_owned(),
+    }
+}
+
+fn sub_ident<I: AsRef<Ident>>(i: &I) -> String {
+    ident(i.as_ref())
+}
+
 fn xref(t: &mut Table, id: Option<&str>, x: &fastobo::ast::Xref, source: &str) {
     t.row(&[
         V::S(id),
-        V::S(Some(&x.id().to_string())),
+        V::S(Some(&ident(x.id()))),
         V::S(x.description().map(|d| d.as_str())),
         V::S(Some(source)),
     ]);
@@ -329,7 +343,7 @@ fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
                 name.get_or_insert_with(|| n.as_str().to_owned());
             }
             TypedefClause::Namespace(n) => {
-                ns.get_or_insert_with(|| n.to_string());
+                ns.get_or_insert_with(|| sub_ident(&**n));
             }
             TypedefClause::IsTransitive(b) => trans = *b,
             TypedefClause::IsSymmetric(b) => sym = *b,
@@ -340,7 +354,7 @@ fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
     if obs && !include_obsolete {
         return;
     }
-    let id = f.id().as_inner().to_string();
+    let id = sub_ident(f.id().as_inner());
     t.row(&[
         V::S(Some(&id)),
         V::S(name.as_deref()),
@@ -469,6 +483,19 @@ is_transitive: true
         assert_eq!(p.errors.len(), 1);
         assert!(p.errors[0].line > 0);
         assert_eq!(p.tables[1].1.nrow(), 2); // the bad frame is skipped
+    }
+
+    #[test]
+    fn ids_are_unescaped() {
+        let doc = DOC.replace("xref: X:9 \"nine\"", "xref: Wikipedia:35\\:1");
+        let opt = Options {
+            tables: &TABLES,
+            include_obsolete: true,
+            strict: true,
+            threads: 1,
+        };
+        let p = run(&doc, &opt).unwrap();
+        assert!(strs(&p, "xrefs", "xref").contains(&Some("Wikipedia:35:1")));
     }
 
     #[test]
