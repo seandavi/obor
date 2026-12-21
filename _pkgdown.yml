@@ -1,0 +1,36 @@
+url: https://seandavi.github.io/obor/
+
+template:
+  bootstrap: 5
+  light-switch: true
+  includes:
+    in_header: |
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-KLLV1GCF4E"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-KLLV1GCF4E');
+      </script>
+
+reference:
+  - title: Read ontologies
+    contents:
+      - read_obo
+      - read_obograph
+      - Ontology
+  - title: Validate
+    contents:
+      - validate_obo
+  - title: Convert for other packages
+    contents:
+      - as_simona
+      - as_ontology_index
+      - as_bioc_dataframes
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - obor
+      - cancer

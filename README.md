@@ -10,9 +10,11 @@ Fast, spec-compliant parsing of biomedical ontologies in **OBO 1.4** and
 analysis-ready tables (terms, edges, synonyms, xrefs, ...) in one S7
 `Ontology` object.
 
-> **Status:** early development. See the
-> [v0.1.0 tracking issue](https://github.com/seandavi/obor/issues?q=is%3Aissue+label%3Atracking)
-> for what works today.
+Documentation: <https://seandavi.github.io/obor/>
+
+> **Status:** feature-complete for a first release and being prepared for
+> submission to Bioconductor. See the
+> [tracking issues](https://github.com/seandavi/obor/issues?q=is%3Aissue+label%3Atracking).
 
 ## Installation
 
@@ -47,7 +49,7 @@ oi <- as_ontology_index(ont)   # ontologyIndex::ontology_index
 dfs <- as_bioc_dataframes(ont) # list of S4Vectors::DataFrame
 ```
 
-The [cancer vignette](vignettes/cancer.qmd) walks the NCIt neoplasm hierarchy
+The [cancer vignette](https://seandavi.github.io/obor/articles/cancer.html) walks the NCIt neoplasm hierarchy
 and OncoTree slim, maps Mondo cancer terms to NCIt and ICD-O, and lists HPO
 tumor phenotypes with their synonyms.
 
