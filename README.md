@@ -31,9 +31,20 @@ ont@terms     # id, name, namespace, definition, comment, is_obsolete
 ont@edges     # from, to, relation (is_a, part_of, ...)
 ont@xrefs     # e.g. Mondo -> NCIt / ICD-O mappings for cancer terms
 
+# Mondo disease terms with their ICD-O morphology codes
+icdo <- ont@xrefs[startsWith(ont@xrefs$xref, "ICDO:"), c("id", "xref")]
+head(merge(icdo, ont@terms[, c("id", "name")]), 2)
+#>              id        xref                         name
+#> 1 MONDO:0000377 ICDO:8650/3  malignant Leydig cell tumor
+#> 2 MONDO:0000378 ICDO:8630/3 malignant Sertoli cell tumor
+
 # OBO Graphs JSON gives the same tables
 go <- read_obograph("http://purl.obolibrary.org/obo/go/go-basic.json")
 ```
+
+The [cancer vignette](vignettes/cancer.qmd) walks the NCIt neoplasm hierarchy
+and OncoTree slim, maps Mondo cancer terms to NCIt and ICD-O, and lists HPO
+tumor phenotypes with their synonyms.
 
 ## Development
 

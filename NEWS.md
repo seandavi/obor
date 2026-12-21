@@ -13,4 +13,7 @@
   `is_symmetric` are `NA`, as OBO Graphs does not record them.
 * `validate_obo()` lists every malformed frame (line, column, message)
   without building tables.
+* New vignette `cancer.qmd`: NCIt neoplasm hierarchy and OncoTree slim, Mondo
+  cancer terms mapped to NCIt and ICD-O, HPO tumor phenotypes. Runs on small
+  NCIt, Mondo and HPO excerpts in `inst/extdata/` (provenance in its README).
 * Package skeleton: savvy (Rust) bridge, r-universe CI, git hooks.
