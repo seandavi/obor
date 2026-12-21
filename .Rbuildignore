@@ -13,3 +13,4 @@
 ^vignettes/\.quarto$
 ^vignettes/.*_files$
 ^\.git$
+^\.lib$
