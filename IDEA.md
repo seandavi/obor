@@ -13,7 +13,7 @@ Existing R/Bioconductor ontology tools either parse OBO flat files in pure R (`o
 
 ### In Scope (v0.1 – v0.2)
 * **OBO 1.4 parsing:** Full spec-compliant parsing via the Rust `fastobo` crate.
-* **OBO Graphs JSON parsing:** Support for OBO Foundry's modern JSON format via `fastobo-graphs`.
+* **OBO Graphs JSON parsing:** Support for OBO Foundry's modern JSON format, deserialized with `serde_json` into our own structs (not `fastobo-graphs`, whose model drops `propertyType` and `synonymType`).
 * **Transparent compression:** Native streaming decompression of `.obo.gz` and `.json.gz` via `flate2` (no temp files).
 * **Selective columnar projection:** Parse and project only requested tables (`terms`, `edges`, `synonyms`, `xrefs`, `alt_ids`, `subsets`, `header`) directly into pre-sized R atomic vectors.
 * **Syntax validation:** Fast `validate_obo()` returning exact line/column diagnostics without allocating R data frames.
@@ -41,7 +41,7 @@ All heavy work—decompression, lexing, AST construction, filtering, and columna
 ┌─────────────────────────────────────────┐
 │ Rust Core (src/rust/)                   │
 │  • flate2 (streaming gzip)              │
-│  • fastobo / fastobo-graphs (parallel)  │
+│  • fastobo (parallel) / serde_json      │
 │  • Columnar projector -> Vec buffers │
 └──────────────┬──────────────────────────┘
 │  Single FFI crossing (savvy)
@@ -152,7 +152,7 @@ obor/
 │       └── src/
 │           ├── lib.rs        # savvy FFI entrypoints
 │           ├── obo.rs        # fastobo streaming + columnar projection
-│           ├── obograph.rs   # fastobo-graphs projection
+│           ├── obograph.rs   # OBO Graphs JSON (serde_json) projection
 │           └── validate.rs   # fastobo syntax validator
 └── tests/
     └── testthat/
@@ -175,7 +175,7 @@ obor/
 
 
 2. **v0.2.0 (Ecosystem Integration):**
-* `read_obograph()` via `fastobo-graphs`.
+* `read_obograph()` via `serde_json` (see §2 for why not `fastobo-graphs`).
 * `as_simona()`, `as_ontology_index()`, `as_bioc_dataframes()`, and `S7::S4_register()`.
 
 

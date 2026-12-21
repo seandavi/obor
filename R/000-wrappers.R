@@ -43,6 +43,13 @@ NULL
   .Call(savvy_parse_obo__impl, `path`, `tables`, `include_obsolete`, `strict`, `threads`)
 }
 
+#' Parse an OBO Graphs JSON file into the same list as `parse_obo`, with an
+#' `n_graphs` attribute (only the first graph is read).
+#' @noRd
+`parse_obograph` <- function(`path`, `tables`, `include_obsolete`) {
+  .Call(savvy_parse_obograph__impl, `path`, `tables`, `include_obsolete`)
+}
+
 #' Version of the compiled Rust crate, for bug reports.
 #' @noRd
 `rust_info` <- function() {
