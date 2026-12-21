@@ -20,3 +20,15 @@ test_that("print summarizes the tables", {
     expect_output(print(ont), "<Ontology> mini 2026-12-21")
     expect_output(print(ont), "@terms +5 rows")
 })
+
+test_that("an Ontology fits in an S4 slot", {
+    env <- environment()
+    methods::setClass("OntologyHolder", representation(ont = "obor::Ontology"), where = env)
+    ont <- Ontology(terms = data.frame(id = "a"))
+    expect_true(methods::is(ont, "obor::Ontology"))
+    holder <- methods::new("OntologyHolder", ont = ont)
+    expect_identical(holder@ont, ont)
+    expect_true(methods::validObject(holder))
+    expect_error(methods::new("OntologyHolder", ont = data.frame(id = "a")), "obor::Ontology")
+    methods::removeClass("OntologyHolder", where = env)
+})

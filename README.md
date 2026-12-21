@@ -40,6 +40,11 @@ head(merge(icdo, ont@terms[, c("id", "name")]), 2)
 
 # OBO Graphs JSON gives the same tables
 go <- read_obograph("http://purl.obolibrary.org/obo/go/go-basic.json")
+
+# Hand off to other ontology packages
+dag <- as_simona(ont)          # simona::ontology_DAG (is_a edges)
+oi <- as_ontology_index(ont)   # ontologyIndex::ontology_index
+dfs <- as_bioc_dataframes(ont) # list of S4Vectors::DataFrame
 ```
 
 The [cancer vignette](vignettes/cancer.qmd) walks the NCIt neoplasm hierarchy
