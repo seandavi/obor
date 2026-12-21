@@ -92,6 +92,22 @@ just --list  # everything else
 The default branch is `devel`, as in Bioconductor. See
 [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
+## The name
+
+**OBO** + **R**. It also turns out to be a word in quite a few languages:
+
+| Language | *obor* means |
+|---|---|
+| Czech | a field of study |
+| Indonesian, Malay | a torch; in Indonesian, figuratively, a source of enlightenment |
+| Slovak | a giant |
+| Romanian | a cattle pen or a market, and a neighborhood of Bucharest |
+| Serbo-Croatian | a cattle pen |
+| Bulgarian, Macedonian (*обор*) | a barn or stable |
+
+We were aiming for the first two. Definitions are from
+[Wiktionary](https://en.wiktionary.org/wiki/obor).
+
 ## Funding
 
 Funded by NCI U24CA289073 (ITCR Bioconductor).
