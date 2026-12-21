@@ -1,0 +1,48 @@
+format-version: 1.4
+data-version: 2026-12-21
+ontology: mini
+default-namespace: mini
+remark: A toy ontology for obor examples and tests; ids are invented.
+subsetdef: slim "A small slim"
+synonymtypedef: abbrev "abbreviation"
+
+[Term]
+id: MINI:0000001
+name: neoplasm
+def: "An abnormal mass of tissue." [PMID:0000001]
+synonym: "tumor" EXACT []
+synonym: "NEO" EXACT abbrev []
+xref: NCIT:C3262 "Neoplasm"
+
+[Term]
+id: MINI:0000002
+name: carcinoma
+def: "A neoplasm of epithelial origin." []
+is_a: MINI:0000001 ! neoplasm
+subset: slim
+alt_id: MINI:0000020
+xref: NCIT:C2916
+
+[Term]
+id: MINI:0000003
+name: lung carcinoma
+namespace: disease
+is_a: MINI:0000002 ! carcinoma
+relationship: part_of MINI:0000004 ! lung
+comment: Used for testing relationship edges.
+
+[Term]
+id: MINI:0000004
+name: lung
+
+[Term]
+id: MINI:0000005
+name: lung tumor
+is_obsolete: true
+replaced_by: MINI:0000003
+consider: MINI:0000001
+
+[Typedef]
+id: part_of
+name: part of
+is_transitive: true

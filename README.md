@@ -21,6 +21,17 @@ analysis-ready tables (terms, edges, synonyms, xrefs, ...) in one S7
 remotes::install_github("seandavi/obor@devel")
 ```
 
+## Usage
+
+```r
+library(obor)
+ont <- read_obo("http://purl.obolibrary.org/obo/mondo.obo")
+ont
+ont@terms     # id, name, namespace, definition, comment, is_obsolete
+ont@edges     # from, to, relation (is_a, part_of, ...)
+ont@xrefs     # e.g. Mondo -> NCIt / ICD-O mappings for cancer terms
+```
+
 ## Development
 
 ```sh
