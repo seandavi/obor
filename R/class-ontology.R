@@ -63,15 +63,17 @@ Ontology <- S7::new_class("Ontology",
     }
 )
 
+# The data frame properties of an Ontology.
+.ontology_tables <- c(
+    "terms", "edges", "synonyms", "xrefs", "alt_ids", "subsets",
+    "replacements", "typedefs"
+)
+
 S7::method(print, Ontology) <- function(x, ...) {
     h <- x@header
     title <- c(h[["ontology"]], h[["data-version"]])
     cat("<Ontology>", paste(title, collapse = " "), "\n")
-    tabs <- c(
-        "terms", "edges", "synonyms", "xrefs", "alt_ids", "subsets",
-        "replacements", "typedefs"
-    )
-    n <- vapply(tabs, function(p) nrow(S7::prop(x, p)), integer(1))
-    cat(sprintf("  @%-12s %s rows\n", tabs, format(n, big.mark = ",")), sep = "")
+    n <- vapply(.ontology_tables, function(p) nrow(S7::prop(x, p)), integer(1))
+    cat(sprintf("  @%-12s %s rows\n", .ontology_tables, format(n, big.mark = ",")), sep = "")
     invisible(x)
 }

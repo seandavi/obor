@@ -13,6 +13,13 @@
   `is_symmetric` are `NA`, as OBO Graphs does not record them.
 * Identifiers come back without OBO escapes (`Wikipedia:35:1`, not
   `Wikipedia:35\:1`).
+* Adapters to other ontology packages (all in Suggests): `as_simona()` builds
+  a simona `ontology_DAG` from the chosen edge relations (obsolete terms
+  dropped; simona adds a super root when there are several roots),
+  `as_ontology_index()` an ontologyIndex `ontology_index` with names and
+  obsolete flags, and `as_bioc_dataframes()` a list of S4Vectors
+  `DataFrame`s. `S7::convert()` also converts to `ontology_index` and, once
+  simona is loaded, to `simona::ontology_DAG`.
 * `validate_obo()` lists every malformed frame (line, column, message)
   without building tables.
 * New vignette `cancer.qmd`: NCIt neoplasm hierarchy and OncoTree slim, Mondo

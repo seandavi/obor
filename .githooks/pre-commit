@@ -21,5 +21,6 @@ fi
 
 r_files=$(grep -E '^(R|tests)/.*\.R$' <<<"$staged" | grep -v '000-wrappers.R' || true)
 if [ -n "$r_files" ]; then
-  Rscript -e 'l <- do.call(c, lapply(commandArgs(TRUE), lintr::lint)); print(l); quit(status = length(l) > 0)' $r_files
+  # lintr resolves package internals from the installed obor: prefer this worktree's ./.lib
+  R_LIBS="$PWD/.lib${R_LIBS:+:$R_LIBS}" Rscript -e 'l <- do.call(c, lapply(commandArgs(TRUE), lintr::lint)); print(l); quit(status = length(l) > 0)' $r_files
 fi

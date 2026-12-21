@@ -221,6 +221,35 @@ lay <- syn[syn$type %in% "layperson", ]
 head(data.frame(name = term_name(hp, lay$id), layperson = lay$synonym), 10)
 ```
 
+## Semantic similarity with simona
+
+`as_simona()` hands the `is_a` hierarchy to
+[simona](https://bioconductor.org/packages/simona/) for DAG algorithms and
+semantic similarity. The NCIt excerpt has several top-level terms, so simona
+adds a super root (`~~all~~`) above them. *Lung Carcinoma* (`NCIT:C4878`) sits
+nine levels below it, at the end of its longest path, with these ancestors:
+
+```{r}
+#| label: simona
+#| eval: !expr requireNamespace("simona", quietly = TRUE)
+dag <- as_simona(ncit, verbose = FALSE)
+simona::dag_depth(dag, "NCIT:C4878")
+ancestors <- setdiff(simona::dag_ancestors(dag, "NCIT:C4878"), "~~all~~")
+sort(term_name(ncit, ancestors))
+```
+
+Wu-Palmer similarity rates *Lung Non-Small Cell Carcinoma* closer to *Lung
+Carcinoma* than *Breast Carcinoma* is:
+
+```{r}
+#| label: simona-similarity
+#| eval: !expr requireNamespace("simona", quietly = TRUE)
+terms <- c("NCIT:C4878", "NCIT:C2926", "NCIT:C4872")
+sim <- simona::term_sim(dag, terms, method = "Sim_WP_1994", verbose = FALSE)
+dimnames(sim) <- list(term_name(ncit, terms), term_name(ncit, terms))
+round(sim, 2)
+```
+
 ## Session info
 
 ```{r}

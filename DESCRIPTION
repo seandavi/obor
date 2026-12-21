@@ -14,7 +14,10 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: S7 (>= 1.0.0)
 Suggests:
+    ontologyIndex,
     quarto,
+    S4Vectors,
+    simona,
     testthat (>= 3.0.0)
 VignetteBuilder: quarto
 Config/testthat/edition: 3

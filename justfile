@@ -28,11 +28,11 @@ r: install
 test-rust:
     cargo test --manifest-path src/rust/Cargo.toml
 
-# Formatting and lints (what CI's lint job runs)
-lint:
+# Formatting and lints (what CI's lint job runs); lintr resolves internals from the ./.lib install
+lint: install
     cargo fmt --manifest-path src/rust/Cargo.toml --check
     cargo clippy --manifest-path src/rust/Cargo.toml --all-targets -- -D warnings
-    Rscript -e 'l <- lintr::lint_package(); print(l); quit(status = length(l) > 0)'
+    R_LIBS={{lib}} Rscript -e 'l <- lintr::lint_package(); print(l); quit(status = length(l) > 0)'
 
 # Auto-format Rust and R code
 fmt:
