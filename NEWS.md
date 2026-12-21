@@ -8,9 +8,11 @@
 * `read_obograph()` reads OBO Graphs JSON (plain or gzip) into the same
   tables as `read_obo()`: OBO PURLs become CURIEs and relations their OBO
   short names (`part_of`). On GO every table matches `read_obo()`'s
-  except 5 rows that differ in whitespace or escaping, and the 71 MB
+  except 3 comments that differ in trailing whitespace, and the 71 MB
   `go-basic.json` reads in about 0.6 s. Typedef `is_transitive` and
   `is_symmetric` are `NA`, as OBO Graphs does not record them.
+* Identifiers come back without OBO escapes (`Wikipedia:35:1`, not
+  `Wikipedia:35\:1`).
 * `validate_obo()` lists every malformed frame (line, column, message)
   without building tables.
 * New vignette `cancer.qmd`: NCIt neoplasm hierarchy and OncoTree slim, Mondo
