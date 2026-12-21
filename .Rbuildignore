@@ -17,3 +17,6 @@
 ^vignettes/.*_files$
 ^\.git$
 ^\.lib$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

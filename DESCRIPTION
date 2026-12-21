@@ -30,6 +30,6 @@ VignetteBuilder: quarto
 Config/testthat/edition: 3
 SystemRequirements: Cargo (Rust's package manager), rustc >= 1.81,
     Quarto command line tools (https://github.com/quarto-dev/quarto-cli)
-URL: https://github.com/seandavi/obor
+URL: https://seandavi.github.io/obor/, https://github.com/seandavi/obor
 BugReports: https://github.com/seandavi/obor/issues
 Config/roxygen2/version: 8.1.0

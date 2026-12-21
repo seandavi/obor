@@ -57,6 +57,10 @@ vendor: authors
 authors:
     cargo metadata --format-version 1 --locked --manifest-path src/rust/Cargo.toml | python3 tools/authors.py > inst/AUTHORS
 
+# Build the pkgdown site into docs/ (CI deploys it from devel)
+site: install
+    R_LIBS={{lib}} Rscript -e 'pkgdown::build_site(new_process = FALSE, install = FALSE, preview = FALSE)'
+
 # Point git at the repo's hooks
 hooks:
     git config core.hooksPath .githooks
