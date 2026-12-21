@@ -7,9 +7,13 @@ edition = "2021"
 crate-type = ["staticlib", "lib"]
 
 [dependencies]
-fastobo = "0.15"
+fastobo = { version = "0.15", default-features = false, features = ["memchr", "smartstring"] }
 flate2 = "1"
 savvy = "0.11"
+
+# Threads aren't available in r-universe's WebAssembly (webR) build.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+fastobo = { version = "0.15", default-features = false, features = ["memchr", "smartstring", "threading"] }
 
 [profile.release]
 # By default, on release build, savvy terminates the R session when a panic

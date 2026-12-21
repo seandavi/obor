@@ -16,6 +16,10 @@
 #'   `@replacements` meaningful.
 #' @param strict If `TRUE` (the default), the first malformed frame is an
 #'   error. If `FALSE`, malformed frames are skipped with a warning.
+#' @param threads Number of parser threads. `1L` parses sequentially, `0L`
+#'   uses every core. Defaults to `getOption("obor.threads", 1L)`. Large files
+#'   (NCIt, GO) parse several times faster with more threads; WebAssembly
+#'   builds always parse sequentially.
 #'
 #' @returns An [Ontology]. Terms without a `namespace:` get the header's
 #'   `default-namespace`.
@@ -28,7 +32,7 @@
 #' # only the term table
 #' read_obo(f, tables = character())
 read_obo <- function(path, tables = "all", include_obsolete = TRUE,
-                     strict = TRUE) {
+                     strict = TRUE, threads = getOption("obor.threads", 1L)) {
     choices <- c(
         "edges", "synonyms", "xrefs", "alt_ids", "subsets",
         "replacements", "typedefs"
@@ -41,7 +45,8 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
     stopifnot(
         is.character(path), length(path) == 1L, !is.na(path),
         isTRUE(include_obsolete) || isFALSE(include_obsolete),
-        isTRUE(strict) || isFALSE(strict)
+        isTRUE(strict) || isFALSE(strict),
+        is.numeric(threads), length(threads) == 1L, !is.na(threads), threads >= 0
     )
 
     if (grepl("^(https?|ftp)://", path)) {
@@ -55,7 +60,10 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
         stop("file not found: ", path, call. = FALSE)
     }
 
-    res <- parse_obo(path, c("header", "terms", tables), include_obsolete, strict)
+    res <- parse_obo(
+        path, c("header", "terms", tables), include_obsolete, strict,
+        as.integer(threads)
+    )
     .warn_skipped(res$errors)
     df <- lapply(res, list2DF)
 
