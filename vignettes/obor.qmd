@@ -15,6 +15,34 @@ normalized R tables. This vignette grows with the package; see the
 library(obor)
 ```
 
+## Reading an ontology
+
+`read_obo()` takes a path or URL to an `.obo` or `.obo.gz` file. The package
+ships a toy cancer-flavored ontology:
+
+```{r}
+#| label: read
+ont <- read_obo(system.file("extdata", "mini.obo.gz", package = "obor"))
+ont
+```
+
+Every table is a plain data frame keyed by term `id`:
+
+```{r}
+#| label: tables
+ont@terms[, c("id", "name", "namespace", "is_obsolete")]
+ont@edges
+merge(ont@synonyms, ont@terms[, c("id", "name")], by = "id")
+```
+
+Obsolete terms are kept (flagged by `is_obsolete`) so their suggested
+replacements stay usable:
+
+```{r}
+#| label: obsolete
+ont@replacements
+```
+
 ## Session info
 
 ```{r}

@@ -1,0 +1,464 @@
+//! OBO 1.4 parsing and columnar projection, independent of R.
+//!
+//! `parse` streams frames through fastobo's `SequentialParser` and appends
+//! rows to plain column vectors; `lib.rs` turns those into R vectors.
+
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+
+use fastobo::ast::{Frame, TermClause, TermFrame, TypedefClause, TypedefFrame};
+use fastobo::error::{Error, SyntaxError};
+use fastobo::parser::SequentialParser;
+use fastobo::semantics::OboClause;
+use fastobo::syntax::pest::error::LineColLocation;
+
+/// One column of a table.
+pub enum Col {
+    Str(Vec<Option<String>>),
+    Lgl(Vec<bool>),
+    Int(Vec<i32>),
+}
+
+/// A cell value pushed by `Table::row`.
+pub enum V<'a> {
+    S(Option<&'a str>),
+    B(bool),
+}
+
+/// A named set of equal-length columns.
+pub struct Table {
+    pub cols: Vec<(&'static str, Col)>,
+    /// `false` when the caller did not ask for this table: rows are dropped.
+    keep: bool,
+}
+
+impl Table {
+    /// `spec` lists column names; a leading `?` marks a logical column.
+    fn new(spec: &[&'static str], keep: bool) -> Self {
+        let cols = spec
+            .iter()
+            .map(|n| match n.strip_prefix('?') {
+                Some(n) => (n, Col::Lgl(Vec::new())),
+                None => (*n, Col::Str(Vec::new())),
+            })
+            .collect();
+        Table { cols, keep }
+    }
+
+    fn row(&mut self, vals: &[V]) {
+        if !self.keep {
+            return;
+        }
+        debug_assert_eq!(vals.len(), self.cols.len());
+        for ((_, col), v) in self.cols.iter_mut().zip(vals) {
+            match (col, v) {
+                (Col::Str(c), V::S(s)) => c.push(s.map(str::to_owned)),
+                (Col::Lgl(c), V::B(b)) => c.push(*b),
+                _ => unreachable!("column type mismatch"),
+            }
+        }
+    }
+
+    #[cfg(test)]
+    pub fn nrow(&self) -> usize {
+        match &self.cols[0].1 {
+            Col::Str(c) => c.len(),
+            Col::Lgl(c) => c.len(),
+            Col::Int(c) => c.len(),
+        }
+    }
+}
+
+/// A frame that failed to parse.
+pub struct ParseError {
+    pub line: usize,
+    pub column: usize,
+    pub message: String,
+}
+
+/// The `errors` table: one row per skipped frame.
+pub fn errors_table(e: &[ParseError]) -> Table {
+    let int = |f: fn(&ParseError) -> usize| {
+        Col::Int(
+            e.iter()
+                .map(|x| i32::try_from(f(x)).unwrap_or(i32::MAX))
+                .collect(),
+        )
+    };
+    Table {
+        cols: vec![
+            ("line", int(|x| x.line)),
+            ("column", int(|x| x.column)),
+            (
+                "message",
+                Col::Str(e.iter().map(|x| Some(x.message.clone())).collect()),
+            ),
+        ],
+        keep: true,
+    }
+}
+
+/// Every table `read_obo()` can return, in a fixed order.
+pub const TABLES: [&str; 9] = [
+    "header",
+    "terms",
+    "edges",
+    "synonyms",
+    "xrefs",
+    "alt_ids",
+    "subsets",
+    "replacements",
+    "typedefs",
+];
+
+pub struct Parsed {
+    /// Same order as `TABLES`.
+    pub tables: Vec<(&'static str, Table)>,
+    pub errors: Vec<ParseError>,
+}
+
+pub struct Options<'a> {
+    pub tables: &'a [&'a str],
+    pub include_obsolete: bool,
+    /// Stop at the first bad frame instead of skipping it.
+    pub strict: bool,
+}
+
+/// Open a file, transparently gunzipping it if it starts with the gzip magic bytes.
+pub fn open(path: &str) -> std::io::Result<Box<dyn BufRead>> {
+    let mut r = BufReader::with_capacity(1 << 16, File::open(path)?);
+    let gz = r.fill_buf()?.starts_with(&[0x1f, 0x8b]);
+    Ok(if gz {
+        Box::new(BufReader::with_capacity(
+            1 << 16,
+            flate2::read::MultiGzDecoder::new(r),
+        ))
+    } else {
+        Box::new(r)
+    })
+}
+
+fn spec(name: &str) -> &'static [&'static str] {
+    match name {
+        "header" => &["tag", "value"],
+        "terms" => &[
+            "id",
+            "name",
+            "namespace",
+            "definition",
+            "comment",
+            "?is_obsolete",
+        ],
+        "edges" => &["from", "to", "relation"],
+        "synonyms" => &["id", "synonym", "scope", "type"],
+        "xrefs" => &["id", "xref", "description", "source"],
+        "alt_ids" => &["id", "alt_id"],
+        "subsets" => &["id", "subset"],
+        "replacements" => &["id", "replacement", "kind"],
+        "typedefs" => &[
+            "id",
+            "name",
+            "namespace",
+            "?is_transitive",
+            "?is_symmetric",
+            "?is_obsolete",
+        ],
+        _ => unreachable!(),
+    }
+}
+
+fn location(e: &Error) -> (usize, usize) {
+    if let Error::SyntaxError {
+        error: SyntaxError::ParserError { error },
+    } = e
+    {
+        match error.line_col {
+            LineColLocation::Pos((l, c)) | LineColLocation::Span((l, c), _) => return (l, c),
+        }
+    }
+    (0, 0)
+}
+
+/// Parse an OBO document from `reader` into tables.
+pub fn parse(reader: Box<dyn BufRead>, opt: &Options) -> Result<Parsed, String> {
+    let mut t: Vec<(&'static str, Table)> = TABLES
+        .iter()
+        .map(|n| (*n, Table::new(spec(n), opt.tables.contains(n))))
+        .collect();
+    let mut errors = Vec::new();
+
+    for frame in SequentialParser::from(reader) {
+        match frame {
+            Ok(Frame::Header(h)) => {
+                for c in h.iter() {
+                    // ponytail: value = Display minus "tag: "; good enough for header metadata
+                    let s = c.to_string();
+                    let value = s.split_once(": ").map_or("", |x| x.1);
+                    t[0].1.row(&[V::S(Some(c.tag())), V::S(Some(value))]);
+                }
+            }
+            Ok(Frame::Term(f)) => term(&f, &mut t, opt.include_obsolete),
+            Ok(Frame::Typedef(f)) => typedef(&f, &mut t[8].1, opt.include_obsolete),
+            Ok(Frame::Instance(_)) => {} // ponytail: instances are rare in OBO Foundry files; add a table when asked
+            Err(e) => {
+                let (line, column) = location(&e);
+                let message = e.to_string();
+                if opt.strict {
+                    return Err(message);
+                }
+                errors.push(ParseError {
+                    line,
+                    column,
+                    message,
+                });
+            }
+        }
+    }
+    Ok(Parsed { tables: t, errors })
+}
+
+fn term(f: &TermFrame, t: &mut [(&'static str, Table)], include_obsolete: bool) {
+    let clauses = f.clauses();
+    let obsolete = clauses
+        .iter()
+        .any(|c| matches!(c.as_inner(), TermClause::IsObsolete(true)));
+    if obsolete && !include_obsolete {
+        return;
+    }
+    let id = f.id().as_inner().to_string();
+    let id = Some(id.as_str());
+    let (mut name, mut ns, mut def, mut comment) = (None, None, None, None);
+
+    for c in clauses {
+        match c.as_inner() {
+            TermClause::Name(n) => {
+                name.get_or_insert_with(|| n.as_str().to_owned());
+            }
+            TermClause::Namespace(n) => {
+                ns.get_or_insert_with(|| n.to_string());
+            }
+            TermClause::Def(d) => {
+                def.get_or_insert_with(|| d.text().as_str().to_owned());
+                for x in d.xrefs().iter() {
+                    xref(&mut t[4].1, id, x, "definition");
+                }
+            }
+            TermClause::Comment(s) => {
+                comment.get_or_insert_with(|| s.as_str().to_owned());
+            }
+            TermClause::IsA(p) => {
+                t[2].1
+                    .row(&[V::S(id), V::S(Some(&p.to_string())), V::S(Some("is_a"))])
+            }
+            TermClause::Relationship(r, p) => t[2].1.row(&[
+                V::S(id),
+                V::S(Some(&p.to_string())),
+                V::S(Some(&r.to_string())),
+            ]),
+            TermClause::Synonym(s) => t[3].1.row(&[
+                V::S(id),
+                V::S(Some(s.description().as_str())),
+                V::S(Some(&s.scope().to_string())),
+                V::S(s.ty().map(|x| x.to_string()).as_deref()),
+            ]),
+            TermClause::Xref(x) => xref(&mut t[4].1, id, x, "term"),
+            TermClause::AltId(a) => t[5].1.row(&[V::S(id), V::S(Some(&a.to_string()))]),
+            TermClause::Subset(s) => t[6].1.row(&[V::S(id), V::S(Some(&s.to_string()))]),
+            TermClause::ReplacedBy(r) => t[7].1.row(&[
+                V::S(id),
+                V::S(Some(&r.to_string())),
+                V::S(Some("replaced_by")),
+            ]),
+            TermClause::Consider(r) => {
+                t[7].1
+                    .row(&[V::S(id), V::S(Some(&r.to_string())), V::S(Some("consider"))])
+            }
+            _ => {}
+        }
+    }
+    t[1].1.row(&[
+        V::S(id),
+        V::S(name.as_deref()),
+        V::S(ns.as_deref()),
+        V::S(def.as_deref()),
+        V::S(comment.as_deref()),
+        V::B(obsolete),
+    ]);
+}
+
+fn xref(t: &mut Table, id: Option<&str>, x: &fastobo::ast::Xref, source: &str) {
+    t.row(&[
+        V::S(id),
+        V::S(Some(&x.id().to_string())),
+        V::S(x.description().map(|d| d.as_str())),
+        V::S(Some(source)),
+    ]);
+}
+
+fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
+    let (mut name, mut ns) = (None, None);
+    let (mut trans, mut sym, mut obs) = (false, false, false);
+    for c in f.clauses() {
+        match c.as_inner() {
+            TypedefClause::Name(n) => {
+                name.get_or_insert_with(|| n.as_str().to_owned());
+            }
+            TypedefClause::Namespace(n) => {
+                ns.get_or_insert_with(|| n.to_string());
+            }
+            TypedefClause::IsTransitive(b) => trans = *b,
+            TypedefClause::IsSymmetric(b) => sym = *b,
+            TypedefClause::IsObsolete(b) => obs = *b,
+            _ => {}
+        }
+    }
+    if obs && !include_obsolete {
+        return;
+    }
+    let id = f.id().as_inner().to_string();
+    t.row(&[
+        V::S(Some(&id)),
+        V::S(name.as_deref()),
+        V::S(ns.as_deref()),
+        V::B(trans),
+        V::B(sym),
+        V::B(obs),
+    ]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    const DOC: &str = r#"format-version: 1.4
+ontology: test
+default-namespace: test_ns
+
+[Term]
+id: T:1
+name: root
+def: "The root." [PMID:1]
+
+[Term]
+id: T:2
+name: child
+namespace: other
+synonym: "kid" EXACT []
+xref: X:9 "nine"
+alt_id: T:22
+subset: slim
+is_a: T:1
+relationship: part_of T:1
+
+[Term]
+id: T:3
+name: old
+is_obsolete: true
+replaced_by: T:2
+
+[Typedef]
+id: part_of
+name: part of
+is_transitive: true
+"#;
+
+    fn run(doc: &str, opt: &Options) -> Result<Parsed, String> {
+        parse(Box::new(std::io::Cursor::new(doc.to_owned())), opt)
+    }
+
+    fn strs<'a>(p: &'a Parsed, table: &str, col: &str) -> Vec<Option<&'a str>> {
+        let t = &p.tables.iter().find(|x| x.0 == table).unwrap().1;
+        match &t.cols.iter().find(|x| x.0 == col).unwrap().1 {
+            Col::Str(v) => v.iter().map(|s| s.as_deref()).collect(),
+            _ => panic!("not a string column"),
+        }
+    }
+
+    #[test]
+    fn projects_every_table() {
+        let p = run(
+            DOC,
+            &Options {
+                tables: &TABLES,
+                include_obsolete: true,
+                strict: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            strs(&p, "terms", "id"),
+            [Some("T:1"), Some("T:2"), Some("T:3")]
+        );
+        assert_eq!(strs(&p, "terms", "definition")[0], Some("The root."));
+        assert_eq!(
+            strs(&p, "edges", "relation"),
+            [Some("is_a"), Some("part_of")]
+        );
+        assert_eq!(strs(&p, "synonyms", "scope"), [Some("EXACT")]);
+        assert_eq!(
+            strs(&p, "xrefs", "source"),
+            [Some("definition"), Some("term")]
+        );
+        assert_eq!(strs(&p, "xrefs", "description")[1], Some("nine"));
+        assert_eq!(strs(&p, "replacements", "replacement"), [Some("T:2")]);
+        assert_eq!(strs(&p, "typedefs", "name"), [Some("part of")]);
+        assert!(strs(&p, "header", "tag").contains(&Some("default-namespace")));
+    }
+
+    #[test]
+    fn drops_obsolete_and_unrequested_tables() {
+        let p = run(
+            DOC,
+            &Options {
+                tables: &["terms"],
+                include_obsolete: false,
+                strict: true,
+            },
+        )
+        .unwrap();
+        assert_eq!(p.tables[1].1.nrow(), 2);
+        assert_eq!(p.tables[2].1.nrow(), 0);
+    }
+
+    #[test]
+    fn strict_errors_and_lenient_skips() {
+        let bad = DOC.replace("xref: X:9 \"nine\"", "xref: http://x.org/a\\:b");
+        let all = Options {
+            tables: &TABLES,
+            include_obsolete: true,
+            strict: true,
+        };
+        assert!(run(&bad, &all).is_err());
+        let p = run(
+            &bad,
+            &Options {
+                strict: false,
+                ..all
+            },
+        )
+        .unwrap();
+        assert_eq!(p.errors.len(), 1);
+        assert!(p.errors[0].line > 0);
+        assert_eq!(p.tables[1].1.nrow(), 2); // the bad frame is skipped
+    }
+
+    #[test]
+    fn opens_gzip() {
+        use std::io::Write;
+        let dir = std::env::temp_dir().join(format!("obor-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("t.obo.gz");
+        let mut gz =
+            flate2::write::GzEncoder::new(File::create(&path).unwrap(), Default::default());
+        gz.write_all(DOC.as_bytes()).unwrap();
+        gz.finish().unwrap();
+        let mut s = String::new();
+        open(path.to_str().unwrap())
+            .unwrap()
+            .read_to_string(&mut s)
+            .unwrap();
+        assert_eq!(s, DOC);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

@@ -37,6 +37,12 @@ NULL
   stop(class, " cannot be modified", call. = FALSE)
 }
 
+#' Parse an OBO file into a named list of column lists, plus `errors`.
+#' @noRd
+`parse_obo` <- function(`path`, `tables`, `include_obsolete`, `strict`) {
+  .Call(savvy_parse_obo__impl, `path`, `tables`, `include_obsolete`, `strict`)
+}
+
 #' Version of the compiled Rust crate, for bug reports.
 #' @noRd
 `rust_info` <- function() {

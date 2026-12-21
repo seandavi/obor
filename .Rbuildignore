@@ -12,3 +12,4 @@
 ^check$
 ^vignettes/\.quarto$
 ^vignettes/.*_files$
+^\.git$
