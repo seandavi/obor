@@ -60,28 +60,41 @@ Parse time and peak memory on go-basic, Mondo, Cell Ontology and NCIt
 
 | File | Parser | Time (s) | Peak RSS (MB) |
 |---|---|---:|---:|
-| go-basic.obo (32 MB) | obor (1 thread) | 2.23 | 242 |
-| go-basic.obo (32 MB) | obor (8 threads) | 1.11 | 259 |
-| go-basic.obo (32 MB) | ontologyIndex | 8.94 | 586 |
-| go-basic.obo (32 MB) | simona | 25.89 | 599 |
-| mondo.obo (53 MB) | obor (1 thread) | 4.22 | 249 |
-| mondo.obo (53 MB) | obor (8 threads) | 1.74 | 265 |
+| go-basic.obo (32 MB) | obor (1 thread) | 2.11 | 223 |
+| go-basic.obo (32 MB) | obor (8 threads) | 0.93 | 229 |
+| go-basic.obo (32 MB) | obor (1 thread) + `as_ontology_index()` | 2.94 | 223 |
+| go-basic.obo (32 MB) | obor (1 thread) + `as_simona()` | 2.67 | 420 |
+| go-basic.obo (32 MB) | ontologyIndex | 8.84 | 586 |
+| go-basic.obo (32 MB) | simona | 26.64 | 600 |
+| mondo.obo (53 MB) | obor (1 thread) | 3.97 | 254 |
+| mondo.obo (53 MB) | obor (8 threads) | 1.61 | 269 |
+| mondo.obo (53 MB) | obor (1 thread) + `as_ontology_index()` | error: Cycle detected in ontology! See ancestors of CL:0001031 |  |
+| mondo.obo (53 MB) | obor (1 thread) + `as_simona()` | 5.29 | 445 |
 | mondo.obo (53 MB) | ontologyIndex | error: Cycle detected in ontology! See ancestors of CL:0001031 |  |
-| mondo.obo (53 MB) | simona | 27.96 | 662 |
-| cl.obo (20 MB) | obor (1 thread) | 1.16 | 143 |
-| cl.obo (20 MB) | obor (8 threads) | 0.43 | 153 |
-| cl.obo (20 MB) | ontologyIndex | 8.20 | 995 |
-| cl.obo (20 MB) | simona | 5.97 | 414 |
-| ncit.obo (248 MB) | obor (1 thread) | 15.95 | 639 |
-| ncit.obo (248 MB) | obor (8 threads) | 6.52 | 636 |
-| ncit.obo (248 MB) | ontologyIndex | 95.90 | 6485 |
-| ncit.obo (248 MB) | simona | 66.37 | 1439 |
+| mondo.obo (53 MB) | simona | 27.01 | 661 |
+| cl.obo (20 MB) | obor (1 thread) | 1.04 | 150 |
+| cl.obo (20 MB) | obor (8 threads) | 0.49 | 156 |
+| cl.obo (20 MB) | obor (1 thread) + `as_ontology_index()` | 1.40 | 150 |
+| cl.obo (20 MB) | obor (1 thread) + `as_simona()` | 1.33 | 355 |
+| cl.obo (20 MB) | ontologyIndex | 8.13 | 996 |
+| cl.obo (20 MB) | simona | 5.85 | 414 |
+| ncit.obo (248 MB) | obor (1 thread) | 14.90 | 646 |
+| ncit.obo (248 MB) | obor (8 threads) | 6.54 | 650 |
+| ncit.obo (248 MB) | obor (1 thread) + `as_ontology_index()` | 20.35 | 650 |
+| ncit.obo (248 MB) | obor (1 thread) + `as_simona()` | 19.63 | 824 |
+| ncit.obo (248 MB) | ontologyIndex | 95.45 | 6486 |
+| ncit.obo (248 MB) | simona | 65.79 | 1436 |
 
-Method: [`inst/bench/bench.R`](inst/bench/bench.R) runs each parse in a fresh `Rscript`
-under `/usr/bin/time -v`; time is the elapsed time of the parse call (median of 3 runs, 1 for
-NCIt), memory is the process's peak RSS including R itself. obor runs with `strict = FALSE`
-(cl.obo has malformed frames), ontologyIndex with `extract_tags = "everything"`, simona with
-its defaults (`is_a` only).
+The `+` rows also build the other package's own object, so they compare like with like. On
+go-basic both routes agree: the same terms and `is_a` edges as `simona::import_obo()`, and the same
+parents for every term as `ontologyIndex::get_ontology()`. Mondo has a cycle: ontologyIndex rejects it, and
+`as_simona()` needs `remove_cyclic_paths = TRUE`.
+
+Method: [`inst/bench/bench.R`](inst/bench/bench.R) runs each call in a fresh `Rscript`
+under `/usr/bin/time -v`; time is the elapsed time of the call (median of 3 runs, 1 for
+NCIt), memory is the process's peak RSS including R itself. obor runs with `strict = FALSE`, which
+skips the malformed frames in cl.obo; ontologyIndex with `extract_tags = "everything"`; simona with
+its defaults.
 
 ## Development
 
