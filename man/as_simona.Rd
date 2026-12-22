@@ -9,7 +9,11 @@ as_simona(x, relations = "is_a", ...)
 \arguments{
 \item{x}{An \link{Ontology}.}
 
-\item{relations}{Edge relations to keep, e.g. \code{c("is_a", "part_of")}.}
+\item{relations}{Edge relations to keep, e.g. \code{c("is_a", "part_of")}. A
+relation can be given by its \code{id}, \code{curie} or \code{name} in
+\code{\link[=ont_typedefs]{ont_typedefs()}}, whichever the file uses for its edges:
+\code{"part_of"} also finds \code{BFO:0000050} edges, and the reverse. A relation
+without any edges gives a warning.}
 
 \item{...}{Passed on to \code{\link[simona:create_ontology_DAG]{simona::create_ontology_DAG()}}, e.g.
 \code{verbose = FALSE} or \code{remove_cyclic_paths = TRUE}.}

@@ -1,6 +1,6 @@
 Package: obor
 Title: Fast OBO and OBO Graphs Ontology Parsing
-Version: 0.99.0
+Version: 0.99.1
 Authors@R: c(
     person("Sean", "Davis", email = "seandavi@gmail.com",
         role = c("aut", "cre"), comment = c(ORCID = "0000-0002-8991-6458")),
@@ -19,8 +19,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
     methods,
-    S7 (>= 1.0.0),
-    stats
+    S7 (>= 1.0.0)
 Suggests:
     ontologyIndex,
     quarto,

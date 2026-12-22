@@ -29,13 +29,13 @@ remotes::install_github("seandavi/obor@devel")
 library(obor)
 ont <- read_obo("http://purl.obolibrary.org/obo/mondo.obo")
 ont
-terms(ont)     # id, name, namespace, definition, comment, is_obsolete
-edges(ont)     # from, to, relation (is_a, part_of, ...)
-xrefs(ont)     # e.g. Mondo -> NCIt / ICD-O mappings for cancer terms
+ont_terms(ont) # id, name, namespace, definition, comment, is_obsolete
+ont_edges(ont) # from, to, relation (is_a, part_of, ...)
+ont_xrefs(ont) # e.g. Mondo -> NCIt / ICD-O mappings for cancer terms
 
 # Mondo disease terms with their ICD-O morphology codes
-icdo <- xrefs(ont)[startsWith(xrefs(ont)$xref, "ICDO:"), c("id", "xref")]
-head(merge(icdo, terms(ont)[, c("id", "name")]), 2)
+icdo <- ont_xrefs(ont)[startsWith(ont_xrefs(ont)$xref, "ICDO:"), c("id", "xref")]
+head(merge(icdo, ont_terms(ont)[, c("id", "name")]), 2)
 #>              id        xref                         name
 #> 1 MONDO:0000377 ICDO:8650/3  malignant Leydig cell tumor
 #> 2 MONDO:0000378 ICDO:8630/3 malignant Sertoli cell tumor

@@ -23,7 +23,7 @@ back with zero rows when not requested.}
 
 \item{include_obsolete}{Keep obsolete terms (flagged by \code{is_obsolete})?
 The default \code{TRUE} keeps their \code{replaced_by} and \code{consider} rows in
-\code{replacements()} meaningful.}
+\code{ont_replacements()} meaningful.}
 
 \item{strict}{If \code{TRUE} (the default), the first malformed frame is an
 error. If \code{FALSE}, malformed frames are skipped with a warning.}
@@ -46,7 +46,7 @@ and decompressed while parsing.
 \examples{
 f <- system.file("extdata", "mini.obo.gz", package = "obor")
 ont <- read_obo(f)
-terms(ont)
+ont_terms(ont)
 
 # only the term table
 read_obo(f, tables = character())

@@ -11,12 +11,12 @@ test_that("read_obograph matches read_obo on the same ontology", {
         expect_identical(S7::prop(json, p), S7::prop(obo, p), label = p)
     }
     # OBO Graphs has no transitivity/symmetry flags
-    cols <- c("id", "name", "is_obsolete")
-    expect_identical(typedefs(json)[cols], typedefs(obo)[cols])
-    expect_identical(typedefs(json)$is_transitive, NA)
-    expect_identical(typedefs(json)$is_symmetric, NA)
+    cols <- c("id", "name", "curie", "is_obsolete")
+    expect_identical(ont_typedefs(json)[cols], ont_typedefs(obo)[cols])
+    expect_identical(ont_typedefs(json)$is_transitive, NA)
+    expect_identical(ont_typedefs(json)$is_symmetric, NA)
     for (tag in c("ontology", "data-version", "format-version", "default-namespace", "remark")) {
-        expect_identical(header(json)[[tag]], header(obo)[[tag]], label = tag)
+        expect_identical(ont_header(json)[[tag]], ont_header(obo)[[tag]], label = tag)
     }
 })
 
@@ -26,15 +26,15 @@ test_that("gzipped JSON is detected from content", {
     con <- gzfile(gz, "wb")
     writeLines(readLines(mini_json), con)
     close(con)
-    expect_identical(terms(read_obograph(gz)), terms(read_obograph(mini_json)))
+    expect_identical(ont_terms(read_obograph(gz)), ont_terms(read_obograph(mini_json)))
 })
 
 test_that("tables and include_obsolete narrow the result", {
     ont <- read_obograph(mini_json, tables = "edges", include_obsolete = FALSE)
-    expect_identical(n_terms(ont), 4L)
-    expect_identical(n_edges(ont), 3L)
-    expect_identical(nrow(synonyms(ont)), 0L)
-    expect_named(synonyms(ont), c("id", "synonym", "scope", "type"))
+    expect_identical(ont_n_terms(ont), 4L)
+    expect_identical(ont_n_edges(ont), 3L)
+    expect_identical(nrow(ont_synonyms(ont)), 0L)
+    expect_named(ont_synonyms(ont), c("id", "synonym", "scope", "type"))
 })
 
 test_that("multi-graph documents warn and bad JSON errors", {
@@ -45,7 +45,7 @@ test_that("multi-graph documents warn and bad JSON errors", {
         two
     )
     expect_warning(ont <- read_obograph(two), "2 graphs")
-    expect_identical(terms(ont)$id, "X:1")
+    expect_identical(ont_terms(ont)$id, "X:1")
 
     writeLines('{"graphs": [', two)
     expect_error(read_obograph(two), "invalid JSON")

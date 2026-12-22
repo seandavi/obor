@@ -29,8 +29,8 @@ test_that("as_simona adds simona's super root over several roots", {
 test_that("as_simona drops obsolete terms and edges leaving the term table", {
     skip_if_not_installed("simona")
     # NCIt's obsolete terms are is_a "Retired Concept" (NCIT:C28428)
-    obsolete <- terms(ncit)$id[terms(ncit)$is_obsolete]
-    expect_true(any(edges(ncit)$from %in% obsolete))
+    obsolete <- ont_terms(ncit)$id[ont_terms(ncit)$is_obsolete]
+    expect_true(any(ont_edges(ncit)$from %in% obsolete))
     dag <- as_simona(ncit, verbose = FALSE)
     # 1698 terms - 10 obsolete - Retired Concept (left without edges) + super root
     expect_identical(simona::dag_n_terms(dag), 1688L)
@@ -39,10 +39,10 @@ test_that("as_simona drops obsolete terms and edges leaving the term table", {
     expect_setequal(simona::dag_parents(dag, "NCIT:C4878"), c("NCIT:C2916", "NCIT:C7377"))
 
     # the HP excerpt cuts is_a edges to parents outside it
-    expect_true(any(!edges(hp)$to %in% terms(hp)$id))
+    expect_true(any(!ont_edges(hp)$to %in% ont_terms(hp)$id))
     dag <- as_simona(hp)
     expect_identical(simona::dag_root(dag), "HP:0002664")
-    expect_identical(simona::dag_n_terms(dag), n_terms(hp))
+    expect_identical(simona::dag_n_terms(dag), ont_n_terms(hp))
 })
 
 test_that("convert() dispatches to as_simona once simona is loaded", {
@@ -59,20 +59,20 @@ test_that("as_ontology_index keeps every term, names and obsolete flags", {
     # get_ontology() also indexes the part_of [Typedef] as a term
     ref <- ontologyIndex::get_ontology(system.file("extdata", "mini.obo", package = "obor"))
     for (p in c("id", "name", "parents", "children", "obsolete")) {
-        expect_identical(oi[[p]], ref[[p]][terms(mini)$id], label = p)
+        expect_identical(oi[[p]], ref[[p]][ont_terms(mini)$id], label = p)
     }
-    expect_identical(oi$ancestors, lapply(ref$ancestors[terms(mini)$id], unname))
+    expect_identical(oi$ancestors, lapply(ref$ancestors[ont_terms(mini)$id], unname))
     expect_identical(
         as_ontology_index(mini, c("is_a", "part_of"))$parents[["MINI:0000003"]],
         c("MINI:0000002", "MINI:0000004")
     )
 
     oi <- as_ontology_index(ncit)
-    expect_identical(names(oi$parents), terms(ncit)$id)
+    expect_identical(names(oi$parents), ont_terms(ncit)$id)
     expect_identical(oi$parents[["NCIT:C4878"]], c("NCIT:C2916", "NCIT:C7377"))
     expect_identical(oi$name[["NCIT:C4878"]], "Lung Carcinoma")
     expect_identical(sum(oi$obsolete), 10L)
-    expect_identical(unname(oi$obsolete), terms(ncit)$is_obsolete)
+    expect_identical(unname(oi$obsolete), ont_terms(ncit)$is_obsolete)
     expect_no_warning(as_ontology_index(hp))
     expect_identical(
         S7::convert(mini, S7::new_S3_class("ontology_index"))$parents,
@@ -90,10 +90,47 @@ test_that("as_bioc_dataframes returns one DataFrame per table", {
     for (p in names(dfs)) {
         expect_s4_class(dfs[[p]], "DataFrame")
         expect_identical(
-            as.data.frame(dfs[[p]]), getExportedValue("obor", p)(mini),
+            as.data.frame(dfs[[p]]), getExportedValue("obor", paste0("ont_", p))(mini),
             label = p
         )
     }
+})
+
+test_that("relations match by typedef id, CURIE or name", {
+    # GO style (id part_of, xref BFO:0000050), CL style (id BFO:0000050), and
+    # Mondo style, which mixes both
+    td <- data.frame(
+        id = c("part_of", "BFO:0000050"), name = c("part of", "part of"),
+        curie = "BFO:0000050"
+    )
+    e <- data.frame(
+        from = c("a", "b", "c"), to = "r",
+        relation = c("part_of", "BFO:0000050", "is_a")
+    )
+    make <- function(rows, edges) {
+        Ontology(
+            terms = data.frame(id = c("a", "b", "c", "r")),
+            edges = e[edges, ], typedefs = td[rows, ]
+        )
+    }
+    from <- function(ont, r) obor:::.edges_with(ont, r)$from
+    for (r in c("part_of", "part of", "BFO:0000050")) {
+        expect_identical(from(make(1L, c(1L, 3L)), r), "a", label = r)
+        expect_identical(from(make(2L, c(2L, 3L)), r), "b", label = r)
+        expect_identical(from(make(1:2, 1:3), r), c("a", "b"), label = r)
+    }
+    both <- make(1:2, 1:3)
+    expect_identical(
+        obor:::.edges_with(both, c("is_a", "part_of"))$relation,
+        c("part_of", "part_of", "is_a")
+    )
+    expect_warning(
+        out <- obor:::.edges_with(both, c("is_a", "nope")),
+        "no edges with relation nope"
+    )
+    expect_identical(out$from, "c")
+    # without typedefs, only the literal relation matches
+    expect_identical(from(Ontology(terms = data.frame(id = "a"), edges = e), "part_of"), "a")
 })
 
 test_that("missing suggested packages give an install hint", {

@@ -2,7 +2,7 @@ linters: linters_with_defaults(
     line_length_linter(100),
     indentation_linter(4L),
     object_name_linter = NULL,
-    undesirable_operator_linter(c("@" = "Use an accessor, e.g. edges(x)."))
+    undesirable_operator_linter(c("@" = "Use an accessor, e.g. ont_edges(x)."))
   )
 exclusions: list(
     "R/000-wrappers.R",

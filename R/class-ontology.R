@@ -24,16 +24,20 @@
 #' @param subsets Data frame: `id`, `subset`.
 #' @param replacements Data frame of suggested replacements for obsolete
 #'   terms: `id`, `replacement`, `kind` (`"replaced_by"` or `"consider"`).
-#' @param typedefs Data frame of relation definitions: `id`, `name`,
-#'   `namespace`, `is_transitive`, `is_symmetric`, `is_obsolete`.
+#' @param typedefs Data frame of relation definitions: `id`, `name`, `curie`,
+#'   `namespace`, `is_transitive`, `is_symmetric`, `is_obsolete`. Files name
+#'   the same relation differently (`part_of` in GO, `BFO:0000050` in Cell
+#'   Ontology); `curie` is the common identifier: the `id` if it is a CURIE,
+#'   else the relation's Relation Ontology (`RO:`) or `BFO:` cross-reference,
+#'   else `NA`.
 #'
 #' @returns An `Ontology` object.
 #' @export
 #' @examples
 #' ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
 #' ont
-#' n_terms(ont)
-#' head(edges(ont))
+#' ont_n_terms(ont)
+#' head(ont_edges(ont))
 Ontology <- S7::new_class("Ontology",
     package = "obor",
     properties = list(
@@ -83,115 +87,102 @@ S7::S4_register(Ontology)
 #' These functions are the interface to an [Ontology]: use them rather than
 #' `@`, which reaches into the class's internal representation.
 #'
-#' `terms()` is [stats::terms()], re-exported with a method for `Ontology`, so
-#' model formulas keep working.
-#' The other functions are S7 generics exported by obor. Some packages, such as
-#' 'graph' and 'igraph', export an unrelated `edges()`; if one is attached after
-#' obor, call `obor::edges()`.
-#'
 #' The accessors are read-only. To change a table, build a new object with
 #' [Ontology()].
 #'
 #' @param x An [Ontology].
 #' @param ... Not used by the methods for `Ontology`.
 #' @returns
-#' * `terms()`: data frame with one row per term: `id`, `name`, `namespace`,
+#' * `ont_terms()`: data frame with one row per term: `id`, `name`, `namespace`,
 #'   `definition`, `comment`, `is_obsolete`.
-#' * `edges()`: data frame of `is_a` and `relationship` edges: `from`, `to`,
+#' * `ont_edges()`: data frame of `is_a` and `relationship` edges: `from`, `to`,
 #'   `relation`.
-#' * `synonyms()`: data frame: `id`, `synonym`, `scope`, `type`.
-#' * `xrefs()`: data frame: `id`, `xref`, `description`, `source`.
-#' * `alt_ids()`: data frame: `id`, `alt_id`.
-#' * `subsets()`: data frame: `id`, `subset`.
-#' * `replacements()`: data frame of suggested replacements for obsolete terms:
+#' * `ont_synonyms()`: data frame: `id`, `synonym`, `scope`, `type`.
+#' * `ont_xrefs()`: data frame: `id`, `xref`, `description`, `source`.
+#' * `ont_alt_ids()`: data frame: `id`, `alt_id`.
+#' * `ont_subsets()`: data frame: `id`, `subset`.
+#' * `ont_replacements()`: data frame of suggested replacements for obsolete terms:
 #'   `id`, `replacement`, `kind`.
-#' * `typedefs()`: data frame of relation definitions: `id`, `name`,
-#'   `namespace`, `is_transitive`, `is_symmetric`, `is_obsolete`.
-#' * `header()`: named list of character vectors, one per header tag.
-#' * `n_terms()`, `n_edges()`: integer row counts of `terms()` and `edges()`.
+#' * `ont_typedefs()`: data frame of relation definitions: `id`, `name`,
+#'   `curie`, `namespace`, `is_transitive`, `is_symmetric`, `is_obsolete`.
+#' * `ont_header()`: named list of character vectors, one per header tag.
+#' * `ont_n_terms()`, `ont_n_edges()`: integer row counts of `ont_terms()` and `ont_edges()`.
 #'
 #' [Ontology] describes the columns in more detail.
 #' @seealso [read_obo()], [as_bioc_dataframes()]
 #' @name ontology-accessors
 #' @examples
 #' ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
-#' terms(ont)
-#' edges(ont)
-#' synonyms(ont)
-#' xrefs(ont)
-#' alt_ids(ont)
-#' subsets(ont)
-#' replacements(ont)
-#' typedefs(ont)
-#' header(ont)[["data-version"]]
-#' n_terms(ont)
-#' n_edges(ont)
+#' ont_terms(ont)
+#' ont_edges(ont)
+#' ont_synonyms(ont)
+#' ont_xrefs(ont)
+#' ont_alt_ids(ont)
+#' ont_subsets(ont)
+#' ont_replacements(ont)
+#' ont_typedefs(ont)
+#' ont_header(ont)[["data-version"]]
+#' ont_n_terms(ont)
+#' ont_n_edges(ont)
 NULL
 
 #' @rdname ontology-accessors
-#' @aliases terms
-#' @usage
-#' # method for stats::terms()
-#' # terms(x, ...)
-#'
-#' @importFrom stats terms
-#' @rawNamespace export(terms)
-#' @name terms
-NULL
-S7::method(terms, Ontology) <- function(x, ...) x@terms
+#' @export
+ont_terms <- S7::new_generic("ont_terms", "x")
+S7::method(ont_terms, Ontology) <- function(x, ...) x@terms
 
 #' @rdname ontology-accessors
 #' @export
-edges <- S7::new_generic("edges", "x")
-S7::method(edges, Ontology) <- function(x, ...) x@edges
+ont_edges <- S7::new_generic("ont_edges", "x")
+S7::method(ont_edges, Ontology) <- function(x, ...) x@edges
 
 #' @rdname ontology-accessors
 #' @export
-synonyms <- S7::new_generic("synonyms", "x")
-S7::method(synonyms, Ontology) <- function(x, ...) x@synonyms
+ont_synonyms <- S7::new_generic("ont_synonyms", "x")
+S7::method(ont_synonyms, Ontology) <- function(x, ...) x@synonyms
 
 #' @rdname ontology-accessors
 #' @export
-xrefs <- S7::new_generic("xrefs", "x")
-S7::method(xrefs, Ontology) <- function(x, ...) x@xrefs
+ont_xrefs <- S7::new_generic("ont_xrefs", "x")
+S7::method(ont_xrefs, Ontology) <- function(x, ...) x@xrefs
 
 #' @rdname ontology-accessors
 #' @export
-alt_ids <- S7::new_generic("alt_ids", "x")
-S7::method(alt_ids, Ontology) <- function(x, ...) x@alt_ids
+ont_alt_ids <- S7::new_generic("ont_alt_ids", "x")
+S7::method(ont_alt_ids, Ontology) <- function(x, ...) x@alt_ids
 
 #' @rdname ontology-accessors
 #' @export
-subsets <- S7::new_generic("subsets", "x")
-S7::method(subsets, Ontology) <- function(x, ...) x@subsets
+ont_subsets <- S7::new_generic("ont_subsets", "x")
+S7::method(ont_subsets, Ontology) <- function(x, ...) x@subsets
 
 #' @rdname ontology-accessors
 #' @export
-replacements <- S7::new_generic("replacements", "x")
-S7::method(replacements, Ontology) <- function(x, ...) x@replacements
+ont_replacements <- S7::new_generic("ont_replacements", "x")
+S7::method(ont_replacements, Ontology) <- function(x, ...) x@replacements
 
 #' @rdname ontology-accessors
 #' @export
-typedefs <- S7::new_generic("typedefs", "x")
-S7::method(typedefs, Ontology) <- function(x, ...) x@typedefs
+ont_typedefs <- S7::new_generic("ont_typedefs", "x")
+S7::method(ont_typedefs, Ontology) <- function(x, ...) x@typedefs
 
 #' @rdname ontology-accessors
 #' @export
-header <- S7::new_generic("header", "x")
-S7::method(header, Ontology) <- function(x, ...) x@header
+ont_header <- S7::new_generic("ont_header", "x")
+S7::method(ont_header, Ontology) <- function(x, ...) x@header
 
 #' @rdname ontology-accessors
 #' @export
-n_terms <- S7::new_generic("n_terms", "x")
-S7::method(n_terms, Ontology) <- function(x, ...) nrow(x@terms)
+ont_n_terms <- S7::new_generic("ont_n_terms", "x")
+S7::method(ont_n_terms, Ontology) <- function(x, ...) nrow(x@terms)
 
 #' @rdname ontology-accessors
 #' @export
-n_edges <- S7::new_generic("n_edges", "x")
-S7::method(n_edges, Ontology) <- function(x, ...) nrow(x@edges)
+ont_n_edges <- S7::new_generic("ont_n_edges", "x")
+S7::method(ont_n_edges, Ontology) <- function(x, ...) nrow(x@edges)
 
 S7::method(print, Ontology) <- function(x, ...) {
-    h <- header(x)
+    h <- ont_header(x)
     title <- c(h[["ontology"]], h[["data-version"]])
     cat("<Ontology>", paste(title, collapse = " "), "\n")
     n <- vapply(.tables(x), nrow, integer(1))

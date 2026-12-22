@@ -20,7 +20,11 @@
 #' loaded.
 #'
 #' @param x An [Ontology].
-#' @param relations Edge relations to keep, e.g. `c("is_a", "part_of")`.
+#' @param relations Edge relations to keep, e.g. `c("is_a", "part_of")`. A
+#'   relation can be given by its `id`, `curie` or `name` in
+#'   [ont_typedefs()], whichever the file uses for its edges:
+#'   `"part_of"` also finds `BFO:0000050` edges, and the reverse. A relation
+#'   without any edges gives a warning.
 #' @param ... Passed on to [simona::create_ontology_DAG()], e.g.
 #'   `verbose = FALSE` or `remove_cyclic_paths = TRUE`.
 #' @returns An `ontology_DAG` object.
@@ -32,25 +36,25 @@
 as_simona <- function(x, relations = "is_a", ...) {
     .check_installed("simona")
     stopifnot(S7::S7_inherits(x, Ontology), is.character(relations))
-    live <- terms(x)$id[!terms(x)$is_obsolete]
-    e <- edges(x)
-    e <- e[e$relation %in% relations & e$from %in% live & e$to %in% live, ]
+    live <- ont_terms(x)$id[!ont_terms(x)$is_obsolete]
+    e <- .edges_with(x, relations, warn_if_none = FALSE)
+    e <- e[e$from %in% live & e$to %in% live, ]
     if (!nrow(e)) {
         stop("no edges with relation ", paste(relations, collapse = ", "), call. = FALSE)
     }
-    h <- header(x)
-    replaced <- replacements(x)[replacements(x)$kind == "replaced_by", ]
+    h <- ont_header(x)
+    replaced <- ont_replacements(x)[ont_replacements(x)$kind == "replaced_by", ]
     dag <- simona::create_ontology_DAG(
         parents = e$to, children = e$from, relations = e$relation,
         source = paste(c(h[["ontology"]], h[["data-version"]]), collapse = ", "),
         alternative_terms = structure(
-            c(alt_ids(x)$id, replaced$replacement),
-            names = c(alt_ids(x)$alt_id, replaced$id)
+            c(ont_alt_ids(x)$id, replaced$replacement),
+            names = c(ont_alt_ids(x)$alt_id, replaced$id)
         ),
         ...
     )
     cols <- c("id", "name", "namespace", "definition")
-    meta <- terms(x)[match(simona::dag_all_terms(dag), terms(x)$id), cols]
+    meta <- ont_terms(x)[match(simona::dag_all_terms(dag), ont_terms(x)$id), cols]
     meta$id <- simona::dag_all_terms(dag) # the super root, if any
     simona::mcols(dag) <- meta
     dag
@@ -69,7 +73,7 @@ as_simona <- function(x, relations = "is_a", ...) {
 #'
 #' @inheritParams as_simona
 #' @param ... Further term properties for [ontologyIndex::ontology_index()],
-#'   each a vector or list with one element per row of `terms(x)`.
+#'   each a vector or list with one element per row of `ont_terms(x)`.
 #' @returns An `ontology_index` object.
 #' @export
 #' @examplesIf requireNamespace("ontologyIndex", quietly = TRUE)
@@ -79,15 +83,15 @@ as_simona <- function(x, relations = "is_a", ...) {
 as_ontology_index <- function(x, relations = "is_a", ...) {
     .check_installed("ontologyIndex")
     stopifnot(S7::S7_inherits(x, Ontology), is.character(relations))
-    ids <- terms(x)$id
-    e <- edges(x)
-    e <- e[e$relation %in% relations & e$to %in% ids, ]
-    h <- header(x)
+    ids <- ont_terms(x)$id
+    e <- .edges_with(x, relations)
+    e <- e[e$to %in% ids, ]
+    h <- ont_header(x)
     ontologyIndex::ontology_index(
         parents = split(e$to, factor(e$from, levels = ids)),
         id = ids,
-        name = terms(x)$name,
-        obsolete = terms(x)$is_obsolete,
+        name = ont_terms(x)$name,
+        obsolete = ont_terms(x)$is_obsolete,
         version = paste0(names(h), ": ", vapply(h, paste, "", collapse = " ")),
         ...
     )
@@ -107,6 +111,29 @@ as_bioc_dataframes <- function(x) {
     .check_installed("S4Vectors")
     stopifnot(S7::S7_inherits(x, Ontology))
     lapply(.tables(x), S4Vectors::DataFrame, check.names = FALSE)
+}
+
+# Edges whose relation is one of `relations`, matched on typedef id, CURIE or name
+# (files disagree: GO has part_of, CL has BFO:0000050 named "part of"). The
+# `relation` column of the result has the names given in `relations`.
+.edges_with <- function(x, relations, warn_if_none = TRUE) {
+    e <- ont_edges(x)
+    td <- ont_typedefs(x)
+    key <- function(s) gsub(" ", "_", s, fixed = TRUE)
+    as <- rep(NA_character_, nrow(e))
+    for (r in relations) {
+        curie <- td$curie[td$id == r | key(td$name) %in% key(r)]
+        same <- td$id == r | key(td$name) %in% key(r) |
+            td$curie %in% c(r, curie[!is.na(curie)])
+        as[is.na(as) & e$relation %in% c(r, td$id[same])] <- r
+    }
+    e$relation <- as
+    e <- unique(e[!is.na(as), ])
+    none <- setdiff(relations, e$relation)
+    if (length(none) && (nrow(e) || warn_if_none)) {
+        warning("no edges with relation ", paste(none, collapse = ", "), call. = FALSE)
+    }
+    e
 }
 
 .check_installed <- function(pkg) {

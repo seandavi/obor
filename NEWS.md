@@ -1,3 +1,16 @@
+# obor 0.99.1
+
+* **Breaking:** the accessors are named `ont_*`: `ont_terms()`, `ont_edges()`,
+  `ont_synonyms()`, `ont_xrefs()`, `ont_alt_ids()`, `ont_subsets()`,
+  `ont_replacements()`, `ont_typedefs()`, `ont_header()`, `ont_n_terms()` and
+  `ont_n_edges()`. The old names masked functions in other packages, such as
+  `graph::edges()`.
+* `ont_typedefs()` has a new column `curie`, a common identifier for relations
+  that files name differently (`part_of` in GO, `BFO:0000050` in Cell Ontology).
+* `as_simona()` and `as_ontology_index()` accept a relation by id, CURIE or name.
+  Before, `relations = "part_of"` silently found nothing in files that use
+  `BFO:0000050`. A relation without any edges now gives a warning.
+
 # obor 0.99.0
 
 * `read_obo()` parses OBO 1.4 (plain or gzip) into an S7 `Ontology` with
