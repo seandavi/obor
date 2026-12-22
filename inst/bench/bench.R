@@ -1,4 +1,5 @@
-# Benchmark obor::read_obo() against ontologyIndex and simona.
+# Benchmark obor::read_obo() against ontologyIndex and simona, alone and with
+# obor's result converted to each of their classes.
 #
 #   OBOR_BENCH_DIR=/path/to/cache Rscript inst/bench/bench.R
 #
@@ -8,7 +9,7 @@
 # wall time is the elapsed time of the parse call alone (system.time()
 # inside the child, so R startup and package loading are excluded); memory
 # is the child's peak resident set size, which includes R itself and the
-# loaded package. Prints a markdown table to stdout.
+# loaded packages. Prints a markdown table to stdout.
 
 dir <- Sys.getenv("OBOR_BENCH_DIR", tools::R_user_dir("obor", "cache"))
 dir.create(dir, recursive = TRUE, showWarnings = FALSE)
@@ -32,6 +33,13 @@ for (f in names(files)) {
 tools <- c(
     "obor (1 thread)" = "obor::read_obo(%s, threads = 1L, strict = FALSE)",
     "obor (8 threads)" = "obor::read_obo(%s, threads = 8L, strict = FALSE)",
+    "obor (1 thread) + as_ontology_index()" =
+        "obor::as_ontology_index(obor::read_obo(%s, threads = 1L, strict = FALSE))",
+    "obor (1 thread) + as_simona()" =
+        paste0(
+            "obor::as_simona(obor::read_obo(%s, threads = 1L, strict = FALSE),",
+            "remove_cyclic_paths = TRUE)" # Mondo has a cycle
+        ),
     "ontologyIndex" = "ontologyIndex::get_ontology(%s, extract_tags = 'everything')",
     "simona" = "simona::import_obo(%s)"
 )
@@ -41,13 +49,15 @@ stopifnot("GNU time (/usr/bin/time) is required" = file.exists(time_bin))
 
 # One parse in a fresh R process: list(sec, rss_mb) or list(error = message).
 run_once <- function(call, path) {
-    pkg <- sub("::.*", "", call)
+    # Load every package the call uses first, so the timing excludes that.
+    pkgs <- c(obor = "obor::", ontologyIndex = "ontology_?index", simona = "simona")
+    pkgs <- names(pkgs)[vapply(pkgs, grepl, NA, x = call, ignore.case = TRUE)]
     expr <- sprintf(paste0(
-        "invisible(suppressWarnings(suppressMessages(loadNamespace('%s'))));",
+        "invisible(suppressWarnings(suppressMessages(lapply(%s, loadNamespace))));",
         "invisible(tryCatch(",
         "cat('OK', system.time(suppressWarnings(suppressMessages(%s)))[['elapsed']]),",
         "error = function(e) cat('ERR', conditionMessage(e))))"
-    ), pkg, sprintf(call, deparse(path)))
+    ), paste(deparse(pkgs), collapse = ""), sprintf(call, deparse(path)))
     rss_file <- tempfile("obor-bench-")
     on.exit(unlink(rss_file))
     out <- suppressWarnings(system2(
