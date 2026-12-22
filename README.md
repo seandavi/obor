@@ -123,6 +123,13 @@ The default branch is `devel`, as in Bioconductor. See
 We were aiming for the first two. Definitions are from
 [Wiktionary](https://en.wiktionary.org/wiki/obor).
 
+## AI use
+
+Assisted-by: Claude (Anthropic). Much of obor's R and Rust code, tests and documentation was
+written by Claude working under the direction of Sean Davis, who has reviewed the code,
+takes responsibility for it, and will maintain it. The bundled Rust crates are third-party code; their
+authors and licenses are listed in [`inst/AUTHORS`](inst/AUTHORS).
+
 ## Funding
 
 Funded by NCI U24CA289073 (ITCR Bioconductor).

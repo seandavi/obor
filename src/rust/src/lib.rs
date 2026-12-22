@@ -1,3 +1,5 @@
+// Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 //! savvy FFI entry points for obor. Parsing lives in sibling modules.
 
 mod obo;

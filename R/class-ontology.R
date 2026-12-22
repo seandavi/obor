@@ -1,3 +1,5 @@
+# Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 #' An ontology as normalized tables
 #'
 #' `Ontology` holds one ontology as a set of data frames that share the term

@@ -1,3 +1,5 @@
+# Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 #' Convert an Ontology to a simona DAG
 #'
 #' Builds a [simona::ontology_DAG][simona::create_ontology_DAG] from the

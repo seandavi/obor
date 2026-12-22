@@ -1,3 +1,5 @@
+// Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 //! OBO 1.4 parsing and columnar projection, independent of R.
 //!
 //! `parse` streams frames through fastobo's `SequentialParser` and appends
