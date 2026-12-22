@@ -1,3 +1,5 @@
+// Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 //! OBO Graphs JSON parsing into the same tables as `obo::parse`.
 //!
 //! Maps the OWL-flavored JSON back to OBO conventions: OBO PURLs become

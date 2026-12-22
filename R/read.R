@@ -1,3 +1,5 @@
+# Assisted-by: Claude (Anthropic). See "AI use" in README.md.
+
 #' Read an OBO 1.4 ontology
 #'
 #' Parses an OBO flat file with the Rust `fastobo` parser and returns its
