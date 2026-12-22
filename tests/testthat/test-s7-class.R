@@ -13,13 +13,13 @@ test_that("Ontology validates terms", {
 test_that("every property has an accessor", {
     ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
     for (p in S7::prop_names(ont)) {
-        accessor <- if (p == "terms") stats::terms else getExportedValue("obor", p)
-        expect_identical(accessor(ont), S7::prop(ont, p), label = p)
+        expect_identical(getExportedValue("obor", p)(ont), S7::prop(ont, p), label = p)
     }
     expect_error(edges(data.frame()), "method")
 })
 
 test_that("terms() still works on formulas with obor attached", {
+    expect_identical(obor::terms, stats::terms)
     expect_s3_class(terms(y ~ x), "terms")
 })
 

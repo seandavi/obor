@@ -89,8 +89,10 @@ test_that("as_bioc_dataframes returns one DataFrame per table", {
     ))
     for (p in names(dfs)) {
         expect_s4_class(dfs[[p]], "DataFrame")
-        accessor <- if (p == "terms") terms else getExportedValue("obor", p)
-        expect_identical(as.data.frame(dfs[[p]]), accessor(mini), label = p)
+        expect_identical(
+            as.data.frame(dfs[[p]]), getExportedValue("obor", p)(mini),
+            label = p
+        )
     }
 })
 

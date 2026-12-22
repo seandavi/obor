@@ -81,7 +81,8 @@ S7::S4_register(Ontology)
 #' These functions are the interface to an [Ontology]: use them rather than
 #' `@`, which reaches into the class's internal representation.
 #'
-#' `terms()` is a method for [stats::terms()], so model formulas keep working.
+#' `terms()` is [stats::terms()], re-exported with a method for `Ontology`, so
+#' model formulas keep working.
 #' The other functions are S7 generics exported by obor. Some packages, such as
 #' 'graph' and 'igraph', export an unrelated `edges()`; if one is attached after
 #' obor, call `obor::edges()`.
@@ -132,6 +133,7 @@ NULL
 #' # terms(x, ...)
 #'
 #' @importFrom stats terms
+#' @rawNamespace export(terms)
 #' @name terms
 NULL
 S7::method(terms, Ontology) <- function(x, ...) x@terms

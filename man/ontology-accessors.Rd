@@ -68,7 +68,8 @@ These functions are the interface to an \link{Ontology}: use them rather than
 \code{@}, which reaches into the class's internal representation.
 }
 \details{
-\code{terms()} is a method for \code{\link[stats:terms]{stats::terms()}}, so model formulas keep working.
+\code{terms()} is \code{\link[stats:terms]{stats::terms()}}, re-exported with a method for \code{Ontology}, so
+model formulas keep working.
 The other functions are S7 generics exported by obor. Some packages, such as
 'graph' and 'igraph', export an unrelated \code{edges()}; if one is attached after
 obor, call \code{obor::edges()}.
