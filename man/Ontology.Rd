@@ -40,8 +40,12 @@ for \verb{xref:} lines, \code{"definition"} for definition references).}
 \item{replacements}{Data frame of suggested replacements for obsolete
 terms: \code{id}, \code{replacement}, \code{kind} (\code{"replaced_by"} or \code{"consider"}).}
 
-\item{typedefs}{Data frame of relation definitions: \code{id}, \code{name},
-\code{namespace}, \code{is_transitive}, \code{is_symmetric}, \code{is_obsolete}.}
+\item{typedefs}{Data frame of relation definitions: \code{id}, \code{name}, \code{curie},
+\code{namespace}, \code{is_transitive}, \code{is_symmetric}, \code{is_obsolete}. Files name
+the same relation differently (\code{part_of} in GO, \code{BFO:0000050} in Cell
+Ontology); \code{curie} is the common identifier: the \code{id} if it is a CURIE,
+else the relation's Relation Ontology (\verb{RO:}) or \verb{BFO:} cross-reference,
+else \code{NA}.}
 }
 \value{
 An \code{Ontology} object.
@@ -58,6 +62,6 @@ use it as a slot type: \code{setClass("A", slots = c(ont = "obor::Ontology"))}.
 \examples{
 ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
 ont
-n_terms(ont)
-head(edges(ont))
+ont_n_terms(ont)
+head(ont_edges(ont))
 }

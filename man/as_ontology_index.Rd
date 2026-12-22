@@ -9,10 +9,14 @@ as_ontology_index(x, relations = "is_a", ...)
 \arguments{
 \item{x}{An \link{Ontology}.}
 
-\item{relations}{Edge relations to keep, e.g. \code{c("is_a", "part_of")}.}
+\item{relations}{Edge relations to keep, e.g. \code{c("is_a", "part_of")}. A
+relation can be given by its \code{id}, \code{curie} or \code{name} in
+\code{\link[=ont_typedefs]{ont_typedefs()}}, whichever the file uses for its edges:
+\code{"part_of"} also finds \code{BFO:0000050} edges, and the reverse. A relation
+without any edges gives a warning.}
 
 \item{...}{Further term properties for \code{\link[ontologyIndex:ontology_index]{ontologyIndex::ontology_index()}},
-each a vector or list with one element per row of \code{terms(x)}.}
+each a vector or list with one element per row of \code{ont_terms(x)}.}
 }
 \value{
 An \code{ontology_index} object.

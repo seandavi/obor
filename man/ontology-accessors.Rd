@@ -2,41 +2,40 @@
 % Please edit documentation in R/class-ontology.R
 \name{ontology-accessors}
 \alias{ontology-accessors}
-\alias{terms}
-\alias{edges}
-\alias{synonyms}
-\alias{xrefs}
-\alias{alt_ids}
-\alias{subsets}
-\alias{replacements}
-\alias{typedefs}
-\alias{header}
-\alias{n_terms}
-\alias{n_edges}
+\alias{ont_terms}
+\alias{ont_edges}
+\alias{ont_synonyms}
+\alias{ont_xrefs}
+\alias{ont_alt_ids}
+\alias{ont_subsets}
+\alias{ont_replacements}
+\alias{ont_typedefs}
+\alias{ont_header}
+\alias{ont_n_terms}
+\alias{ont_n_edges}
 \title{Access the parts of an Ontology}
 \usage{
-# method for stats::terms()
-# terms(x, ...)
+ont_terms(x, ...)
 
-edges(x, ...)
+ont_edges(x, ...)
 
-synonyms(x, ...)
+ont_synonyms(x, ...)
 
-xrefs(x, ...)
+ont_xrefs(x, ...)
 
-alt_ids(x, ...)
+ont_alt_ids(x, ...)
 
-subsets(x, ...)
+ont_subsets(x, ...)
 
-replacements(x, ...)
+ont_replacements(x, ...)
 
-typedefs(x, ...)
+ont_typedefs(x, ...)
 
-header(x, ...)
+ont_header(x, ...)
 
-n_terms(x, ...)
+ont_n_terms(x, ...)
 
-n_edges(x, ...)
+ont_n_edges(x, ...)
 }
 \arguments{
 \item{x}{An \link{Ontology}.}
@@ -45,20 +44,20 @@ n_edges(x, ...)
 }
 \value{
 \itemize{
-\item \code{terms()}: data frame with one row per term: \code{id}, \code{name}, \code{namespace},
+\item \code{ont_terms()}: data frame with one row per term: \code{id}, \code{name}, \code{namespace},
 \code{definition}, \code{comment}, \code{is_obsolete}.
-\item \code{edges()}: data frame of \code{is_a} and \code{relationship} edges: \code{from}, \code{to},
+\item \code{ont_edges()}: data frame of \code{is_a} and \code{relationship} edges: \code{from}, \code{to},
 \code{relation}.
-\item \code{synonyms()}: data frame: \code{id}, \code{synonym}, \code{scope}, \code{type}.
-\item \code{xrefs()}: data frame: \code{id}, \code{xref}, \code{description}, \code{source}.
-\item \code{alt_ids()}: data frame: \code{id}, \code{alt_id}.
-\item \code{subsets()}: data frame: \code{id}, \code{subset}.
-\item \code{replacements()}: data frame of suggested replacements for obsolete terms:
+\item \code{ont_synonyms()}: data frame: \code{id}, \code{synonym}, \code{scope}, \code{type}.
+\item \code{ont_xrefs()}: data frame: \code{id}, \code{xref}, \code{description}, \code{source}.
+\item \code{ont_alt_ids()}: data frame: \code{id}, \code{alt_id}.
+\item \code{ont_subsets()}: data frame: \code{id}, \code{subset}.
+\item \code{ont_replacements()}: data frame of suggested replacements for obsolete terms:
 \code{id}, \code{replacement}, \code{kind}.
-\item \code{typedefs()}: data frame of relation definitions: \code{id}, \code{name},
-\code{namespace}, \code{is_transitive}, \code{is_symmetric}, \code{is_obsolete}.
-\item \code{header()}: named list of character vectors, one per header tag.
-\item \code{n_terms()}, \code{n_edges()}: integer row counts of \code{terms()} and \code{edges()}.
+\item \code{ont_typedefs()}: data frame of relation definitions: \code{id}, \code{name},
+\code{curie}, \code{namespace}, \code{is_transitive}, \code{is_symmetric}, \code{is_obsolete}.
+\item \code{ont_header()}: named list of character vectors, one per header tag.
+\item \code{ont_n_terms()}, \code{ont_n_edges()}: integer row counts of \code{ont_terms()} and \code{ont_edges()}.
 }
 
 \link{Ontology} describes the columns in more detail.
@@ -68,28 +67,22 @@ These functions are the interface to an \link{Ontology}: use them rather than
 \code{@}, which reaches into the class's internal representation.
 }
 \details{
-\code{terms()} is \code{\link[stats:terms]{stats::terms()}}, re-exported with a method for \code{Ontology}, so
-model formulas keep working.
-The other functions are S7 generics exported by obor. Some packages, such as
-'graph' and 'igraph', export an unrelated \code{edges()}; if one is attached after
-obor, call \code{obor::edges()}.
-
 The accessors are read-only. To change a table, build a new object with
 \code{\link[=Ontology]{Ontology()}}.
 }
 \examples{
 ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
-terms(ont)
-edges(ont)
-synonyms(ont)
-xrefs(ont)
-alt_ids(ont)
-subsets(ont)
-replacements(ont)
-typedefs(ont)
-header(ont)[["data-version"]]
-n_terms(ont)
-n_edges(ont)
+ont_terms(ont)
+ont_edges(ont)
+ont_synonyms(ont)
+ont_xrefs(ont)
+ont_alt_ids(ont)
+ont_subsets(ont)
+ont_replacements(ont)
+ont_typedefs(ont)
+ont_header(ont)[["data-version"]]
+ont_n_terms(ont)
+ont_n_edges(ont)
 }
 \seealso{
 \code{\link[=read_obo]{read_obo()}}, \code{\link[=as_bioc_dataframes]{as_bioc_dataframes()}}

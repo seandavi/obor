@@ -18,7 +18,7 @@ back with zero rows when not requested.}
 
 \item{include_obsolete}{Keep obsolete terms (flagged by \code{is_obsolete})?
 The default \code{TRUE} keeps their \code{replaced_by} and \code{consider} rows in
-\code{replacements()} meaningful.}
+\code{ont_replacements()} meaningful.}
 }
 \value{
 An \link{Ontology}. Terms without a namespace get the header's
@@ -40,11 +40,11 @@ becomes \code{GO:0008150}); other IRIs are kept as is.
 \item Relations use their OBO short name (\code{oboInOwl#shorthand}, e.g.
 \code{part_of}) when the file declares one, else the CURIE.
 \item The deprecated placeholder classes that encode \code{alt_id}s ("terms
-merged") are not terms; their ids are \code{alt_ids()} of the term they
+merged") are not terms; their ids are \code{ont_alt_ids()} of the term they
 point to.
-\item \code{is_transitive} and \code{is_symmetric} in \code{typedefs()} are \code{NA}: OBO Graphs does
+\item \code{is_transitive} and \code{is_symmetric} in \code{ont_typedefs()} are \code{NA}: OBO Graphs does
 not record them.
-\item \code{header()} has \code{ontology} and \code{data-version} (from the graph id and
+\item \code{ont_header()} has \code{ontology} and \code{data-version} (from the graph id and
 version IRI), \code{format-version}, \code{default-namespace}, \code{remark}, and one
 entry per other ontology annotation, named by its short name (e.g.
 \code{title}, \code{license}, \code{has_ontology_root_term}).
@@ -52,6 +52,6 @@ entry per other ontology annotation, named by its short name (e.g.
 }
 \examples{
 ont <- read_obograph(system.file("extdata", "mini.json", package = "obor"))
-terms(ont)
-edges(ont)
+ont_terms(ont)
+ont_edges(ont)
 }

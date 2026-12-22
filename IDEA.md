@@ -71,15 +71,15 @@ Rather than returning deeply nested ragged lists, `obor` stores normalized relat
 
 | Accessor | Type | Columns / Structure |
 | :--- | :--- | :--- |
-| `header()` | `list` | `format_version`, `data_version`, `ontology`, `default_namespace`, `remark`, etc. |
-| `terms()` | `data.frame` | `id`, `name`, `namespace`, `definition`, `is_obsolete`, `replaced_by`, `comment` |
-| `edges()` | `data.frame` | `from`, `to`, `relation` (`is_a`, `part_of`, `regulates`, etc.) |
-| `synonyms()` | `data.frame` | `id`, `synonym`, `scope` (`EXACT`, `BROAD`, `NARROW`, `RELATED`), `type` |
-| `xrefs()` | `data.frame` | `id`, `xref`, `description` |
-| `alt_ids()` | `data.frame` | `id`, `alt_id` |
-| `subsets()` | `data.frame` | `id`, `subset` |
-| `n_terms()` | `integer` | row count of `terms()` |
-| `n_edges()` | `integer` | row count of `edges()` |
+| `ont_header()` | `list` | `format_version`, `data_version`, `ontology`, `default_namespace`, `remark`, etc. |
+| `ont_terms()` | `data.frame` | `id`, `name`, `namespace`, `definition`, `is_obsolete`, `replaced_by`, `comment` |
+| `ont_edges()` | `data.frame` | `from`, `to`, `relation` (`is_a`, `part_of`, `regulates`, etc.) |
+| `ont_synonyms()` | `data.frame` | `id`, `synonym`, `scope` (`EXACT`, `BROAD`, `NARROW`, `RELATED`), `type` |
+| `ont_xrefs()` | `data.frame` | `id`, `xref`, `description` |
+| `ont_alt_ids()` | `data.frame` | `id`, `alt_id` |
+| `ont_subsets()` | `data.frame` | `id`, `subset` |
+| `ont_n_terms()` | `integer` | row count of `ont_terms()` |
+| `ont_n_edges()` | `integer` | row count of `ont_edges()` |
 
 Properties are internal: users, docs and code outside `R/class-ontology.R` go through the
 accessors, never `@` (lintr enforces this).

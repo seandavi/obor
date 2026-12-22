@@ -15,7 +15,7 @@
 #'   back with zero rows when not requested.
 #' @param include_obsolete Keep obsolete terms (flagged by `is_obsolete`)?
 #'   The default `TRUE` keeps their `replaced_by` and `consider` rows in
-#'   `replacements()` meaningful.
+#'   `ont_replacements()` meaningful.
 #' @param strict If `TRUE` (the default), the first malformed frame is an
 #'   error. If `FALSE`, malformed frames are skipped with a warning.
 #' @param threads Number of parser threads. `1L` parses sequentially, `0L`
@@ -29,7 +29,7 @@
 #' @examples
 #' f <- system.file("extdata", "mini.obo.gz", package = "obor")
 #' ont <- read_obo(f)
-#' terms(ont)
+#' ont_terms(ont)
 #'
 #' # only the term table
 #' read_obo(f, tables = character())
@@ -69,11 +69,11 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
 #' * Relations use their OBO short name (`oboInOwl#shorthand`, e.g.
 #'   `part_of`) when the file declares one, else the CURIE.
 #' * The deprecated placeholder classes that encode `alt_id`s ("terms
-#'   merged") are not terms; their ids are `alt_ids()` of the term they
+#'   merged") are not terms; their ids are `ont_alt_ids()` of the term they
 #'   point to.
-#' * `is_transitive` and `is_symmetric` in `typedefs()` are `NA`: OBO Graphs does
+#' * `is_transitive` and `is_symmetric` in `ont_typedefs()` are `NA`: OBO Graphs does
 #'   not record them.
-#' * `header()` has `ontology` and `data-version` (from the graph id and
+#' * `ont_header()` has `ontology` and `data-version` (from the graph id and
 #'   version IRI), `format-version`, `default-namespace`, `remark`, and one
 #'   entry per other ontology annotation, named by its short name (e.g.
 #'   `title`, `license`, `has_ontology_root_term`).
@@ -88,8 +88,8 @@ read_obo <- function(path, tables = "all", include_obsolete = TRUE,
 #' @export
 #' @examples
 #' ont <- read_obograph(system.file("extdata", "mini.json", package = "obor"))
-#' terms(ont)
-#' edges(ont)
+#' ont_terms(ont)
+#' ont_edges(ont)
 read_obograph <- function(path, tables = "all", include_obsolete = TRUE) {
     tables <- .match_tables(tables)
     stopifnot(

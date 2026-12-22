@@ -163,6 +163,7 @@ pub(crate) fn spec(name: &str) -> &'static [&'static str] {
         "typedefs" => &[
             "id",
             "name",
+            "curie",
             "namespace",
             "?is_transitive",
             "?is_symmetric",
@@ -337,7 +338,7 @@ fn xref(t: &mut Table, id: Option<&str>, x: &fastobo::ast::Xref, source: &str) {
 }
 
 fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
-    let (mut name, mut ns) = (None, None);
+    let (mut name, mut ns, mut ro) = (None, None, None);
     let (mut trans, mut sym, mut obs) = (false, false, false);
     for c in f.clauses() {
         match c.as_inner() {
@@ -346,6 +347,13 @@ fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
             }
             TypedefClause::Namespace(n) => {
                 ns.get_or_insert_with(|| sub_ident(&**n));
+            }
+            TypedefClause::Xref(x) => {
+                if let Ident::Prefixed(p) = x.id() {
+                    if matches!(p.prefix(), "RO" | "BFO") {
+                        ro.get_or_insert_with(|| ident(x.id()));
+                    }
+                }
             }
             TypedefClause::IsTransitive(b) => trans = *b,
             TypedefClause::IsSymmetric(b) => sym = *b,
@@ -357,9 +365,14 @@ fn typedef(f: &TypedefFrame, t: &mut Table, include_obsolete: bool) {
         return;
     }
     let id = sub_ident(f.id().as_inner());
+    let curie = match f.id().as_inner().as_ref() {
+        Ident::Prefixed(_) => Some(id.as_str()),
+        _ => ro.as_deref(),
+    };
     t.row(&[
         V::S(Some(&id)),
         V::S(name.as_deref()),
+        V::S(curie),
         V::S(ns.as_deref()),
         V::B(Some(trans)),
         V::B(Some(sym)),

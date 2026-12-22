@@ -372,10 +372,13 @@ fn typedef(n: &Node, shorthand: Option<&str>, t: &mut Table, include_obsolete: b
     if m.deprecated && !include_obsolete {
         return;
     }
-    let id = shorthand.map_or_else(|| contract(&n.id), Cow::Borrowed);
+    let iri = contract(&n.id);
+    let curie = (iri != n.id).then_some(&*iri);
+    let id = shorthand.unwrap_or(&iri);
     t.row(&[
-        V::S(Some(&id)),
+        V::S(Some(id)),
         V::S(n.lbl.as_deref()),
+        V::S(curie),
         V::S(m.value(NAMESPACE)),
         V::B(None),
         V::B(None),
@@ -479,6 +482,7 @@ mod tests {
         assert_eq!(strs(&p, "subsets", "subset"), [Some("slim")]);
         assert_eq!(strs(&p, "replacements", "replacement"), [Some("T:2")]);
         assert_eq!(strs(&p, "typedefs", "id"), [Some("part_of")]);
+        assert_eq!(strs(&p, "typedefs", "curie"), [Some("BFO:0000050")]);
         assert!(matches!(col(&p, "typedefs", "is_transitive"), Col::Lgl(v) if v == &[None]));
         assert_eq!(
             strs(&p, "header", "tag"),

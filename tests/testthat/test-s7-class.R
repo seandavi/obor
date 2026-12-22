@@ -6,21 +6,17 @@ test_that("Ontology validates terms", {
         "'from' and 'to'"
     )
     ont <- Ontology(terms = data.frame(id = c("a", "b")))
-    expect_identical(n_terms(ont), 2L)
-    expect_identical(n_edges(ont), 0L)
+    expect_identical(ont_n_terms(ont), 2L)
+    expect_identical(ont_n_edges(ont), 0L)
 })
 
 test_that("every property has an accessor", {
     ont <- read_obo(system.file("extdata", "mini.obo", package = "obor"))
     for (p in S7::prop_names(ont)) {
-        expect_identical(getExportedValue("obor", p)(ont), S7::prop(ont, p), label = p)
+        accessor <- getExportedValue("obor", paste0("ont_", p))
+        expect_identical(accessor(ont), S7::prop(ont, p), label = p)
     }
-    expect_error(edges(data.frame()), "method")
-})
-
-test_that("terms() still works on formulas with obor attached", {
-    expect_identical(obor::terms, stats::terms)
-    expect_s3_class(terms(y ~ x), "terms")
+    expect_error(ont_edges(data.frame()), "method")
 })
 
 test_that("print and show summarize the tables", {
