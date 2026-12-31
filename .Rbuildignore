@@ -10,6 +10,7 @@
 ^\.lintr$
 ^justfile$
 ^AGENTS\.md$
+^CLAUDE\.md$
 ^IDEA\.md$
 ^LICENSE\.md$
 ^check$
