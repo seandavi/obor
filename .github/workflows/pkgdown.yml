@@ -30,7 +30,7 @@ jobs:
           packages: any::pkgdown, local::.
           needs: website
       # pkgdown turns every top-level and .github Markdown file into a page.
-      - run: rm AGENTS.md IDEA.md .github/PULL_REQUEST_TEMPLATE.md
+      - run: rm AGENTS.md CLAUDE.md IDEA.md .github/PULL_REQUEST_TEMPLATE.md
       - run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
         env:
